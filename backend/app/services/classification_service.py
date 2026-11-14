@@ -6,7 +6,7 @@ from app.models.enums import DocumentStatus
 from app.repositories.classification_repository import ClassificationRepository
 from app.repositories.clause_repository import ClauseRepository
 from app.repositories.document_repository import DocumentRepository
-from app.services.gemini_classifier import ClassificationError, GeminiClassifier
+from app.services.llm_classifier import ClassificationError, LLMClassifier
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
@@ -25,13 +25,13 @@ class ClauseClassificationService:
     def __init__(
         self,
         db: Session,
-        classifier: GeminiClassifier | None = None,
+        classifier: LLMClassifier | None = None,
     ):
         self.db = db
         self.document_repository = DocumentRepository(db)
         self.clause_repository = ClauseRepository(db)
         self.classification_repository = ClassificationRepository(db)
-        self.classifier = classifier or GeminiClassifier()
+        self.classifier = classifier or LLMClassifier()
 
     def classify_document(
         self,
@@ -66,7 +66,7 @@ class ClauseClassificationService:
                 "No clauses found for document segmentation."
             )
 
-        batch_size = settings.GEMINI_CLASSIFICATION_BATCH_SIZE
+        batch_size = settings.LLM_CLASSIFICATION_BATCH_SIZE
         clause_payloads = [
             {
                 "clause_id": clause.clause_id,

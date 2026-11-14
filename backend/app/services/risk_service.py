@@ -9,7 +9,7 @@ from app.repositories.document_repository import DocumentRepository
 from app.repositories.explanation_repository import ExplanationRepository
 from app.repositories.ocr_repository import OCRRepository
 from app.repositories.risk_repository import RiskRepository
-from app.services.risk_evaluator import GeminiRiskEvaluator, InputClauseToEvaluate, RiskEvaluationError
+from app.services.risk_evaluator import LLMRiskEvaluator, InputClauseToEvaluate, RiskEvaluationError
 from sqlalchemy.orm import Session
 
 def _val(x) -> str:
@@ -39,7 +39,7 @@ class RiskService:
     def __init__(
         self,
         db: Session,
-        evaluator: GeminiRiskEvaluator | None = None,
+        evaluator: LLMRiskEvaluator | None = None,
     ):
         self.db = db
         self.doc_repo = DocumentRepository(db)
@@ -48,7 +48,7 @@ class RiskService:
         self.risk_repo = RiskRepository(db)
         self.expl_repo = ExplanationRepository(db)
         self.ocr_repo = OCRRepository(db)
-        self.evaluator = evaluator or GeminiRiskEvaluator()
+        self.evaluator = evaluator or LLMRiskEvaluator()
 
 
     def score_document_risk(

@@ -19,7 +19,6 @@ from app.config.settings import settings
 from app.database.database import SessionLocal
 from app.repositories.clause_repository import ClauseRepository
 from app.services.rag_service import RAGService
-from app.services.gemini_rate_limiter import create_gemini_async_http_client
 from app.services.vector_store_service import VectorStoreService
 from evaluation.metrics import evaluate_query, percentile, summarize
 
@@ -230,16 +229,16 @@ def write_outputs(rows, summary, output_dir):
 
 
 async def run_evaluation(args):
-    if not settings.GEMINI_API_KEY:
+    if not settings.GROQ_API_KEY:
         raise RuntimeError(
-            "GEMINI_API_KEY is required for Ragas judging and the configured LegalDocAI chatbot. "
+            "GROQ_API_KEY is required for Ragas judging and the configured LegalDocAI chatbot. "
             "Set it in backend/.env or the environment."
         )
 
     try:
-        from google import genai
         from openai import AsyncOpenAI
-        from ragas.embeddings import GoogleEmbeddings
+        from langchain_community.embeddings import HuggingFaceEmbeddings
+        from ragas.embeddings import LangchainEmbeddingsWrapper
         from ragas.llms import llm_factory
         from ragas.metrics.collections import (
             AnswerCorrectness,
@@ -259,14 +258,12 @@ async def run_evaluation(args):
             raise ValueError("--limit must be positive")
         records = records[: args.limit]
 
-    judge_model = args.judge_model or settings.GEMINI_MODEL
-    embedding_model = args.embedding_model
+    judge_model = args.judge_model or settings.GROQ_MODEL
+    embedding_model = args.embedding_model or settings.EMBEDDING_MODEL
 
-    google_client = genai.Client(api_key=settings.GEMINI_API_KEY)
     openai_compatible_client = AsyncOpenAI(
-        api_key=settings.GEMINI_API_KEY,
-        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-        http_client=create_gemini_async_http_client(),
+        api_key=settings.GROQ_API_KEY,
+        base_url="https://api.groq.com/openai/v1",
     )
     judge_llm = llm_factory(
         judge_model,
@@ -274,9 +271,8 @@ async def run_evaluation(args):
         client=openai_compatible_client,
         temperature=0.0,
     )
-    judge_embeddings = GoogleEmbeddings(
-        client=google_client,
-        model=embedding_model,
+    judge_embeddings = LangchainEmbeddingsWrapper(
+        HuggingFaceEmbeddings(model_name=embedding_model)
     )
 
     metrics = {
@@ -349,12 +345,12 @@ async def run_evaluation(args):
         embedding_dimension = vector_store.validate_embedding_dimensions()
         rag_service = RAGService(
             db=db,
-            api_key=settings.GEMINI_API_KEY,
-            model_name=settings.GEMINI_MODEL,
+            api_key=settings.GROQ_API_KEY,
+            model_name=settings.GROQ_MODEL,
             vector_store=vector_store,
         )
         if rag_service.client is None:
-            raise RuntimeError("LegalDocAI could not initialize its configured Gemini client.")
+            raise RuntimeError("LegalDocAI could not initialize its configured Groq client.")
 
         for index, record in enumerate(records, start=1):
             document_id = str(record["document_id"])
@@ -518,8 +514,8 @@ async def run_evaluation(args):
         "fusion": "rrf",
         "rrf_k": settings.RRF_K,
         "reranker_model": settings.RERANKER_MODEL,
-        "chat_model": settings.GEMINI_MODEL,
-        "gemini_min_request_interval_seconds": settings.GEMINI_MIN_REQUEST_INTERVAL_SECONDS,
+        "chat_model": settings.GROQ_MODEL,
+        "provider": "groq",
         "judge_model": judge_model,
         "judge_embedding_model": embedding_model,
         "ragas_version_range": ">=0.4.3,<0.5.0",
@@ -599,7 +595,7 @@ def main():
     parser.add_argument("--candidate-k", type=int, default=20)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--judge-model")
-    parser.add_argument("--embedding-model", default="gemini-embedding-001")
+    parser.add_argument("--embedding-model", default=settings.EMBEDDING_MODEL)
     args = parser.parse_args()
 
     if args.top_k < 1:

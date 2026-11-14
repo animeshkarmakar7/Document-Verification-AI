@@ -3,8 +3,6 @@ from dataclasses import dataclass
 from io import BytesIO
 from zipfile import ZipFile
 
-from google import genai
-from google.genai import types
 from pypdf import PdfReader
 
 from app.config.settings import settings
@@ -165,31 +163,11 @@ class LocalOCRExtractor:
         )
 
     def _extract_image(self, content: bytes, extension: str) -> OCRExtraction:
-        mime_map = {
-            ".png": "image/png",
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-            ".webp": "image/webp",
-            ".tiff": "image/tiff",
-        }
-        mime_type = mime_map.get(extension, "image/jpeg")
-
         try:
-            client = genai.Client(api_key=settings.GEMINI_API_KEY)
-            image_part = types.Part.from_bytes(
-                data=content,
-                mime_type=mime_type,
-            )
-            prompt = (
-                "Extract all printed and handwritten text from this legal document image "
-                "verbatim. Preserve layout, numbered section titles, paragraphs, and formatting. "
-                "Do not add summary commentary."
-            )
-            response = client.models.generate_content(
-                model=settings.GEMINI_MODEL,
-                contents=[image_part, prompt],
-            )
-            extracted_text = (response.text or "").strip()
+            import pytesseract
+            from PIL import Image
+
+            extracted_text = pytesseract.image_to_string(Image.open(BytesIO(content))).strip()
 
             if not extracted_text:
                 raise OCRExtractionError(
@@ -208,7 +186,9 @@ class LocalOCRExtractor:
                     ]
                 },
             )
+        except OCRExtractionError:
+            raise
         except Exception as exc:
             raise OCRExtractionError(
-                f"Image OCR failed for {extension}: {exc}"
+                f"Local image OCR failed for {extension}: {exc}"
             ) from exc

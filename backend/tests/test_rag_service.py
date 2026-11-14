@@ -14,12 +14,8 @@ def mock_db():
 
 
 @pytest.fixture(autouse=True)
-def disable_gemini_pacing(monkeypatch):
-    monkeypatch.setattr(
-        rag_service_module,
-        "wait_for_gemini_request",
-        lambda: None,
-    )
+def no_provider_pacing(monkeypatch):
+    return None
 
 
 def configure_service_repositories(service, clauses):
@@ -55,7 +51,7 @@ def test_rag_service_grounds_citations_from_exact_retrieved_text(mock_db):
         {"retrieval_pipeline": "dense_bm25_rrf_cross_encoder"},
     )
     client = MagicMock()
-    client.models.generate_content.return_value.text = (
+    client.chat.completions.create.return_value.choices[0].message.content = (
         '{"answer": "The deposit is $1,000.", "confidence": 0.95, '
         '"citations": [{"clause_id": "doc-1-clause-0001", '
         '"quoted_text": "security   deposit of $1,000"}]}'
@@ -94,7 +90,7 @@ def test_rag_service_grounds_citations_from_exact_retrieved_text(mock_db):
 
     assert result["answer"] == "The deposit is $1,000."
     assert result["confidence"] == 0.95
-    assert result["generation_mode"] == "gemini"
+    assert result["generation_mode"] == "groq"
     assert result["retrieved_chunk_ids"] == ["doc-1-clause-0001-chunk-001"]
     assert result["retrieval_trace"]["retrieval_pipeline"] == "dense_bm25_rrf_cross_encoder"
     assert result["citations"] == [
@@ -105,7 +101,7 @@ def test_rag_service_grounds_citations_from_exact_retrieved_text(mock_db):
             "quoted_text": quote,
         }
     ]
-    client.models.generate_content.assert_called_once()
+    client.chat.completions.create.assert_called_once()
 
 
 def test_grounded_quote_span_maps_collapsed_whitespace_to_source_offsets():
@@ -209,7 +205,7 @@ def test_rag_service_does_not_invent_context_when_retrieval_is_empty(mock_db):
     assert result["retrieved_contexts"] == []
 
 
-def test_rag_service_propagates_gemini_errors_without_fallback(mock_db):
+def test_rag_service_propagates_groq_errors_without_fallback(mock_db):
     source_text = "The tenant shall pay a security deposit of $1,000."
     vector_store = MagicMock()
     vector_store.hybrid_search_with_trace.return_value = (
@@ -226,7 +222,7 @@ def test_rag_service_propagates_gemini_errors_without_fallback(mock_db):
         {"retrieval_pipeline": "dense_bm25_rrf_cross_encoder"},
     )
     client = MagicMock()
-    client.models.generate_content.side_effect = RuntimeError("Gemini unavailable")
+    client.chat.completions.create.side_effect = RuntimeError("Groq unavailable")
     service = RAGService(
         db=mock_db,
         api_key="mock_key",
@@ -248,7 +244,7 @@ def test_rag_service_propagates_gemini_errors_without_fallback(mock_db):
         ],
     )
 
-    with pytest.raises(RuntimeError, match="Gemini unavailable"):
+    with pytest.raises(RuntimeError, match="Groq generation failed"):
         service.chat(
             "doc-1",
             "How much is the deposit?",

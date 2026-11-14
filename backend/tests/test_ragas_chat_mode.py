@@ -1,20 +1,8 @@
 from unittest.mock import MagicMock
 
-import pytest
-
 from app.models.clause import Clause
-from app.services import rag_service as rag_service_module
 from app.services.rag_service import RAGService
 from app.services.vector_store_service import VectorSearchResult
-
-
-@pytest.fixture(autouse=True)
-def disable_gemini_pacing(monkeypatch):
-    monkeypatch.setattr(
-        rag_service_module,
-        "wait_for_gemini_request",
-        lambda: None,
-    )
 
 
 def test_rag_chat_evaluation_mode_returns_context_without_persisting_messages():
@@ -42,7 +30,7 @@ def test_rag_chat_evaluation_mode_returns_context_without_persisting_messages():
         },
     )
     client = MagicMock()
-    client.models.generate_content.return_value.text = (
+    client.chat.completions.create.return_value.choices[0].message.content = (
         '{"answer": "The security deposit is INR 96,000.", "confidence": 0.9, '
         '"citations": [{"clause_id": "doc-1-clause-0001", '
         '"quoted_text": "The Tenant shall pay a refundable security deposit of INR 96,000."}]}'
@@ -82,7 +70,7 @@ def test_rag_chat_evaluation_mode_returns_context_without_persisting_messages():
     assert result["retrieved_clause_ids"] == ["doc-1-clause-0001"]
     assert result["retrieved_chunk_ids"] == ["doc-1-clause-0001-chunk-001"]
     assert result["retrieved_contexts"] == [source_text]
-    assert result["generation_mode"] == "gemini"
+    assert result["generation_mode"] == "groq"
     assert result["retrieval_trace"]["retrieval_pipeline"] == "dense_bm25_rrf_cross_encoder"
     assert result["citations"] == [
         {

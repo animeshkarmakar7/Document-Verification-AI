@@ -26,7 +26,7 @@ The project is designed around a production-minded separation of concerns:
 
 ## Retrieval and evaluation
 
-The document chat uses strict dense + BM25 retrieval, Reciprocal Rank Fusion, and cross-encoder reranking. It returns the five highest-ranked evidence chunks to Gemini and records the retrieval trace for evaluation.
+The document chat uses strict dense + BM25 retrieval, Reciprocal Rank Fusion, and cross-encoder reranking. It returns the five highest-ranked evidence chunks to Groq-hosted Llama 3 and records the retrieval trace for evaluation.
 
 See [Strict Hybrid Retrieval and RAGAS Evaluation](docs/retrieval-pipeline.md) for the retrieval stages, failure policy, configuration, run commands, and evaluation metrics.
 
@@ -255,7 +255,7 @@ flowchart LR
         RISK[Risk Evaluation]
         EXPLAIN[Explanation + Summary]
         RAG[Grounded RAG]
-        LLM[Google Gemini]
+        LLM[Groq Llama 3]
     end
 
     subgraph Queries[Query Side]
@@ -381,7 +381,7 @@ Top-K evidence chunks
 Grounded prompt with clause IDs + source spans
       |
       v
-Gemini structured JSON response
+Groq Llama 3 structured JSON response
       |
       +--> answer
       +--> confidence
@@ -408,7 +408,7 @@ PostgreSQL chat history + API response
 | Task execution | Celery | CPU/GPU worker dispatch and retries | Isolates expensive OCR/chunking/indexing from API latency |
 | Chunking | LangChain text splitters | Recursive token-aware/character-aware chunking | Controls context size and retrieval granularity |
 | Embeddings | SentenceTransformers (`BAAI/bge-large-en-v1.5`) | Dense vector representation | Semantic similarity for paraphrased legal language |
-| LLM | Google Gemini | Classification, risk, explanation, summary and grounded answer generation | Natural-language reasoning over retrieved evidence |
+| LLM | Groq-hosted Llama 3 | Classification, risk, explanation, summary and grounded answer generation | Natural-language reasoning over retrieved evidence |
 | PDF processing | PyPDF + PyMuPDF | PDF metadata/text/page processing | Native text extraction and page-aware processing |
 | Tests | Pytest | Unit and service/API coverage | Regression safety |
 | Packaging | Poetry | Dependencies and environment | Reproducible project setup |
@@ -775,7 +775,7 @@ Dense ranking       Sparse ranking
 
 ## Final reranking
 
-The fused Top-20 chunks are reranked with `cross-encoder/ms-marco-MiniLM-L6-v2` using query/chunk pairs. The final Top-5 chunks are passed to Gemini. The cross-encoder is a ranking model, not a calibrated confidence model.
+The fused Top-20 chunks are reranked with `cross-encoder/ms-marco-MiniLM-L6-v2` using query/chunk pairs. The final Top-5 chunks are passed to Groq-hosted Llama 3. The cross-encoder is a ranking model, not a calibrated confidence model.
 
 ### Why this saves cost
 
@@ -835,7 +835,7 @@ The tenant shall provide written notice...
 
 ## Stage 4 — constrain generation
 
-Gemini is instructed to:
+Groq-hosted Llama 3 is instructed to:
 
 1. answer only from supplied clauses
 2. cite clause IDs and source spans
@@ -860,7 +860,7 @@ User and assistant messages, citations and confidence are stored in PostgreSQL s
 
 The project already persists chat history and exposes a chat-history endpoint. This is useful for UI continuity and auditability.
 
-However, an important implementation detail is that the current RAG generation function receives the **current query plus retrieved document evidence**; prior chat turns are persisted but are not currently injected into the Gemini grounding prompt.
+The current RAG generation function receives the **current query plus retrieved document evidence**; prior chat turns are persisted but are not currently injected into the Llama 3 grounding prompt.
 
 That means true conversational coreference such as:
 
@@ -1198,7 +1198,7 @@ The architecture intentionally reserves expensive compute for the smallest usefu
 5. Reuse chunk hashes
 6. Cache repeated query embeddings in Redis
 7. Retrieve Top-K instead of sending the whole document to the LLM
-8. Rerank fused Top-20 candidates with a cross-encoder before sending Top-5 evidence chunks to Gemini
+8. Rerank fused Top-20 candidates with a cross-encoder before sending Top-5 evidence chunks to Groq-hosted Llama 3
 9. Batch classification where configured
 10. Separate CPU and GPU worker capacity
 ```
@@ -1323,7 +1323,7 @@ The exact API prefix is configured in the FastAPI application; consult `backend/
 - Poetry
 - Docker / Docker Compose
 - PostgreSQL, MinIO, Redis and Kafka if running without Compose
-- Gemini API key
+- Groq API key and an account-enabled Llama 3 model
 
 ## Install
 
@@ -1336,7 +1336,8 @@ poetry install
 Create `backend/.env` or `.env` with at least:
 
 ```env
-GEMINI_API_KEY=your_api_key
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=llama-3.1-8b-instant
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
 DATABASE_NAME=legal_ai
@@ -1600,14 +1601,14 @@ The repository provides three evaluation entry points:
 
 See [the strict retrieval pipeline guide](docs/retrieval-pipeline.md) for the current retrieval configuration and evaluation commands. Add manually verified question labels to `backend/evaluation/datasets/retrieval_gold.jsonl`; the example IDs are placeholders and must be replaced with real IDs from your database.
 
-Run from the repository root after configuring PostgreSQL, ChromaDB, the configured BGE embedding model, the cross-encoder model, and Gemini credentials:
+Run from the repository root after configuring PostgreSQL, ChromaDB, the configured BGE embedding model, the cross-encoder model, and Groq credentials:
 
 ```bash
 poetry run python backend/evaluation/run_retrieval_ragas_eval.py --top-k 5
 poetry run python backend/evaluation/run_ragas_eval.py --top-k 5 --candidate-k 20
 ```
 
-Results are written under `artifacts/retrieval-ragas-evaluation/` and `artifacts/ragas-evaluation/`. These commands have not been run against a live database or Gemini credentials as part of this code change; report only reproducible results from a reviewed, held-out legal-domain evaluation dataset.
+Results are written under `artifacts/retrieval-ragas-evaluation/` and `artifacts/ragas-evaluation/`. These commands have not been run against a live database or Groq credentials as part of this code change; report only reproducible results from a reviewed, held-out legal-domain evaluation dataset.
 
 
 ## End-to-end RAG evaluation with Ragas
@@ -1633,4 +1634,4 @@ Run the full labelled dataset:
 poetry run python backend/evaluation/run_ragas_eval.py
 ```
 
-The runner requires `GEMINI_API_KEY` and reference answers verified against full clause text. Results are written to `artifacts/ragas-evaluation/`. The current starter data is for checking the evaluation plumbing only; it should not be used to make production-quality accuracy claims.
+The runner requires `GROQ_API_KEY` and reference answers verified against full clause text. Results are written to `artifacts/ragas-evaluation/`. The current starter data is for checking the evaluation plumbing only; it should not be used to make production-quality accuracy claims.

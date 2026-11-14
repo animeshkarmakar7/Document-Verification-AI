@@ -28,7 +28,7 @@ def _make_classification(
         clause_pk="pk-1",
         clause_id=clause_id,
         category=category,
-        model_version="gemini-2.0-flash",
+        model_version="llama-3.1-8b-instant",
         raw_response={"category": category.value},
         source_start=0,
         source_end=20,

@@ -1,6 +1,4 @@
 from typing import Any
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.config.settings import settings
@@ -10,7 +8,7 @@ from app.repositories.chat_repository import ChatRepository
 from app.repositories.clause_repository import ClauseRepository
 from app.repositories.document_repository import DocumentRepository
 from app.services.vector_store_service import VectorStoreService, VectorSearchResult
-from app.services.gemini_rate_limiter import wait_for_gemini_request
+from app.services.llm_router import LLMRouter
 from sqlalchemy.orm import Session
 
 
@@ -62,11 +60,21 @@ class RAGService:
         self.clause_repo = ClauseRepository(db)
         self.chat_repo = ChatRepository(db)
         self.vector_store = vector_store or VectorStoreService()
-        self.api_key = api_key if api_key is not None else settings.GEMINI_API_KEY
-        self.model_name = model_name or settings.GEMINI_MODEL
-        self.client = client or (
-            genai.Client(api_key=self.api_key) if self.api_key else None
+        self.api_key = api_key if api_key is not None else settings.GROQ_API_KEY
+        self.model_name = model_name or settings.GROQ_MODEL
+        self.router = LLMRouter(
+            groq_api_key=self.api_key,
+            groq_model=self.model_name,
+            groq_client=client,
         )
+
+    @property
+    def client(self):
+        return self.router.groq_client
+
+    @client.setter
+    def client(self, value):
+        self.router.groq_client = value
 
     def chat(
         self,
@@ -143,10 +151,8 @@ class RAGService:
             )
             generation_mode = "no_retrieved_context"
         else:
-            if self.client is None:
-                raise RuntimeError("GEMINI_API_KEY is required for grounded answer generation.")
-            answer_data = self._generate_gemini_answer(query, search_results)
-            generation_mode = "gemini"
+            answer_data = self._generate_grounded_answer(query, search_results)
+            generation_mode = "groq"
 
         citations_json = [citation.model_dump() for citation in answer_data.citations]
         assistant_msg = None
@@ -187,7 +193,7 @@ class RAGService:
             raise DocumentNotFoundError(f"Document '{document_id}' not found")
         return self.chat_repo.list_by_document(document_id)
 
-    def _generate_gemini_answer(
+    def _generate_grounded_answer(
         self, query: str, search_results: list[VectorSearchResult]
     ) -> GroundedAnswerBatch:
         context_parts = []
@@ -214,20 +220,11 @@ class RAGService:
             f"Context Clauses:\n{context_str}"
         )
 
-        wait_for_gemini_request()
-        response = self.client.models.generate_content(
-            model=self.model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=GeneratedAnswerBatch,
-                temperature=0.1,
-            ),
+        generated = self.router.generate_structured(
+            prompt=prompt,
+            schema=GeneratedAnswerBatch,
+            temperature=0.1,
         )
-        if not response or not response.text:
-            raise RuntimeError("Gemini returned an empty structured response.")
-
-        generated = GeneratedAnswerBatch.model_validate_json(response.text)
         if generated.confidence >= 0.5 and not generated.citations:
             raise ValueError("A non-abstaining answer must include at least one source citation.")
 

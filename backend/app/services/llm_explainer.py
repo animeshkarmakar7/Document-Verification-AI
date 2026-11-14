@@ -1,15 +1,11 @@
-import json
 import logging
 import math
 import re
 from dataclasses import dataclass
 
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.config.settings import settings
-
 from app.services.llm_router import LLMRouter
 
 logger = logging.getLogger(__name__)
@@ -75,7 +71,7 @@ def _count_syllables(word: str) -> int:
     return max(count, 1)
 
 
-class GeminiExplainer:
+class LLMExplainer:
 
     def __init__(
         self,
@@ -83,20 +79,20 @@ class GeminiExplainer:
         model_name: str | None = None,
         router: LLMRouter | None = None,
     ):
-        self.api_key = api_key if api_key is not None else settings.GEMINI_API_KEY
-        self.model_name = model_name or settings.GEMINI_MODEL
+        self.api_key = api_key if api_key is not None else settings.GROQ_API_KEY
+        self.model_name = model_name or settings.GROQ_MODEL
         self.router = router or LLMRouter(
-            gemini_api_key=self.api_key,
-            gemini_model=self.model_name,
+            groq_api_key=self.api_key,
+            groq_model=self.model_name,
         )
 
     @property
     def client(self):
-        return self.router.gemini_client
+        return self.router.groq_client
 
     @client.setter
     def client(self, value):
-        self.router.gemini_client = value
+        self.router.groq_client = value
 
     def explain_batch(
         self, clauses: list[InputClauseToExplain]
@@ -110,12 +106,11 @@ class GeminiExplainer:
         if not clauses:
             return []
 
-        if not self.client and not self.router.groq_client and not self.router._check_ollama():
-            raise ExplanationError("No LLM provider is configured for clause explanations.")
+        if not self.client:
+            raise ExplanationError("GROQ_API_KEY is required for clause explanations.")
 
         results: list[ClauseExplanationItem] = []
 
-        # Split into chunks
         chunks = [
             clauses[i: i + batch_size]
             for i in range(0, len(clauses), batch_size)
@@ -171,8 +166,8 @@ class GeminiExplainer:
         if not clauses:
             raise ExplanationError("No clause content is available for summary generation.")
 
-        if not self.client and not self.router.groq_client and not self.router._check_ollama():
-            raise ExplanationError("No LLM provider is configured for document summaries.")
+        if not self.client:
+            raise ExplanationError("GROQ_API_KEY is required for document summaries.")
 
         full_text = "\n\n".join(
             f"[{c.clause_id} | Page {c.page_number or 'unknown'} | {c.category}]: {c.text}" for c in clauses

@@ -34,7 +34,7 @@ def test_explain_api_success(monkeypatch):
         readability_score_summary=6.2,
         confidence=0.92,
         is_grounded=True,
-        model_version="gemini-3.6-flash",
+        model_version="llama-3.1-8b-instant",
         created_at=now,
     )
     mock_service.explain_document.return_value = [mock_expl]

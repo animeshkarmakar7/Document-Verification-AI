@@ -8,16 +8,12 @@ services:
     buildCommand: "pip install poetry && poetry install --only main --no-root"
     startCommand: "poetry run uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend"
     envVars:
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.6-flash
-      - key: GEMINI_CLASSIFICATION_BATCH_SIZE
-        value: "10"
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
-        value: llama3-8b-8192
+        value: llama-3.1-8b-instant
+      - key: LLM_CLASSIFICATION_BATCH_SIZE
+        value: "10"
       - key: DATABASE_HOST
         fromDatabase:
           name: legaldocai-db
@@ -72,16 +68,12 @@ services:
     buildCommand: "pip install poetry && poetry install --only main --no-root"
     startCommand: "poetry run celery -A app.workers.celery_app.celery_app worker --loglevel=info --queues=cpu,gpu,analysis --workdir backend"
     envVars:
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.6-flash
-      - key: GEMINI_CLASSIFICATION_BATCH_SIZE
-        value: "10"
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
-        value: llama3-8b-8192
+        value: llama-3.1-8b-instant
+      - key: LLM_CLASSIFICATION_BATCH_SIZE
+        value: "10"
       - key: DATABASE_HOST
         fromDatabase:
           name: legaldocai-db

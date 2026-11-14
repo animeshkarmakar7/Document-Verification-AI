@@ -1,8 +1,5 @@
-import json
 import logging
 from dataclasses import dataclass
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.config.settings import settings
@@ -54,7 +51,7 @@ MEDIUM_RISK_KEYWORDS = [
 ]
 
 
-class GeminiRiskEvaluator:
+class LLMRiskEvaluator:
 
     def __init__(
         self,
@@ -62,32 +59,28 @@ class GeminiRiskEvaluator:
         model_name: str | None = None,
         router: LLMRouter | None = None,
     ):
-        self.api_key = api_key or settings.GEMINI_API_KEY
-        self.model_name = model_name or settings.GEMINI_MODEL
-        self._client: genai.Client | None = None
+        self.api_key = api_key or settings.GROQ_API_KEY
+        self.model_name = model_name or settings.GROQ_MODEL
         self.router = router or LLMRouter(
-            gemini_api_key=self.api_key,
-            gemini_model=self.model_name,
+            groq_api_key=self.api_key,
+            groq_model=self.model_name,
         )
 
     @property
-    def client(self) -> genai.Client:
-        if self._client is not None:
-            return self._client
-        if self.api_key:
-            self._client = self.router.gemini_client
-        return self._client
+    def client(self):
+        return self.router.groq_client
 
     @client.setter
     def client(self, value: any) -> None:
-        self._client = value
-        self.router.gemini_client = value
+        self.router.groq_client = value
 
     def evaluate_batch(
         self, clauses: list[InputClauseToEvaluate]
     ) -> list[ClauseRiskItem]:
         if not clauses:
             return []
+        if not self.client:
+            raise RiskEvaluationError("GROQ_API_KEY is required for risk evaluation.")
 
         prompt = (
             "You are an enterprise legal risk auditor analyzing contract clauses for fairness, liability, and compliance.\n"
@@ -115,25 +108,12 @@ class GeminiRiskEvaluator:
 
         try:
             # If a mock client was explicitly injected (unit tests), isolate to it
-            if self._client is not None and getattr(self._client, "_is_mock", False) or (self._client is not None and hasattr(self._client, "models")):
-                resp = self._client.models.generate_content(
-                    model=self.model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=ClauseRiskBatchOutput,
-                        temperature=0.0,
-                    ),
-                )
-                raw_text = resp.text or "{}"
-                batch = ClauseRiskBatchOutput(**json.loads(raw_text))
-            else:
-                batch = self.router.generate_structured(
-                    prompt=prompt,
-                    schema=ClauseRiskBatchOutput,
-                    system="You are a legal risk compliance auditor. Return valid JSON matching requested schema.",
-                    temperature=0.0,
-                )
+            batch = self.router.generate_structured(
+                prompt=prompt,
+                schema=ClauseRiskBatchOutput,
+                system="You are a legal risk compliance auditor. Return valid JSON matching requested schema.",
+                temperature=0.0,
+            )
 
             evaluated_map = {item.clause_id: item for item in batch.evaluations}
             expected_ids = {clause.clause_id for clause in clauses}

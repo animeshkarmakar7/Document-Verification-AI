@@ -15,7 +15,7 @@ from app.services.classification_service import (
     ClauseClassificationService,
     DocumentNotReadyForClassificationError,
 )
-from app.services.gemini_classifier import ClassificationError
+from app.services.llm_classifier import ClassificationError
 from app.services.ocr_service import DocumentNotFoundError
 
 router = APIRouter(
@@ -28,7 +28,7 @@ router = APIRouter(
     "/{document_id}/classify",
     response_model=ClassificationJobResponse,
     status_code=status.HTTP_200_OK,
-    summary="Classify clauses using Gemini",
+    summary="Classify clauses using Groq-hosted Llama 3",
 )
 def classify_document(
     document_id: str,

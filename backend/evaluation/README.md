@@ -37,7 +37,7 @@ Top 20 chunk candidates           Top 20 chunk candidates
               Chunk ID, clause ID, source span
                           |
                           v
-               Gemini structured generation
+               Groq-hosted Llama 3 structured generation
                           |
                           v
                 Grounded answer + citations
@@ -62,7 +62,7 @@ The production document-chat retrieval path does not silently degrade to a diffe
 - The cross-encoder must score every fused candidate; its load and inference errors propagate.
 - Indexing requires the configured embedding model and explicit embeddings.
 - Chunking must preserve source offsets; chunks that cannot be mapped back to source text raise an error.
-- Gemini is the generation provider for this RAG path. Gemini errors are surfaced rather than replaced by synthetic clause summaries.
+- Groq is the only generation provider for this RAG path. Groq errors are surfaced rather than replaced by synthetic clause summaries.
 - Empty retrieval produces an explicit abstention with no citations. It is not replaced by fabricated candidates.
 
 The application-wide LLM router may remain in use by unrelated classification or explanation services. The document-chat RAG path does not use provider failover.
@@ -80,12 +80,13 @@ The following settings are in `backend/app/config/settings.py` and `backend/.env
 | `RETRIEVAL_CANDIDATE_K` | `20` |
 | `RETRIEVAL_FINAL_K` | `5` |
 | `RRF_K` | `60` |
-| `GEMINI_MIN_REQUEST_INTERVAL_SECONDS` | `12.5` |
+| `GROQ_API_KEY` | Required for LLM generation and RAGAS judges |
+| `GROQ_MODEL` | `llama-3.1-8b-instant` |
 | `VECTOR_STORE_DIRECTORY` | `.chroma_db` |
 
 A change to `EMBEDDING_MODEL` creates a separate model-namespaced Chroma collection. It does not reuse vectors from a different embedding model. Re-index the documents using the newly configured model before serving queries.
 
-Gemini generation and RAGAS judge HTTP requests share a process-wide request pacer. The default interval of 12.5 seconds is conservative for a five-requests-per-minute Free Tier quota. Configure `GEMINI_MIN_REQUEST_INTERVAL_SECONDS` for the quota attached to your API project; use `0` only when your quota supports unpaced requests. The in-process pacer coordinates threads and asynchronous evaluator requests within one Python process. Multi-worker or multi-instance deployments must use a shared distributed limiter (for example, Redis) to coordinate a project-wide quota.
+Generation and RAGAS judge requests use the configured Groq model. Groq rate limits depend on the model and account; evaluation scripts support an explicit delay and record failed judge calls instead of substituting values.
 
 ## Gold dataset
 
@@ -140,7 +141,7 @@ Run a small judge smoke test:
 poetry run python backend/evaluation/run_retrieval_ragas_eval.py --top-k 5 --limit 5
 ~~~
 
-RAGAS judge execution requires `GEMINI_API_KEY`. The `--skip-ragas` mode does not make a retrieval fallback; it skips judge calls and computes deterministic IR metrics only.
+RAGAS judge execution requires `GROQ_API_KEY`. The `--skip-ragas` mode does not make a retrieval fallback; it skips judge calls and computes deterministic IR metrics only.
 
 Outputs are written to:
 
@@ -175,7 +176,7 @@ This runner calls the actual production `RAGService.chat()` path. It evaluates:
 - RRF fusion
 - Cross-encoder reranking
 - Context assembly
-- Gemini structured answer generation
+- Groq-hosted Llama 3 structured answer generation
 - Citation validation
 
 The script builds an isolated temporary ChromaDB index for the evaluation run, indexes the dataset documents with the configured BGE model, and does not persist evaluation chat messages.
@@ -213,7 +214,7 @@ Outputs are written to:
 | Citation Validity Rate | Whether citation clause IDs exist in the document |
 | Citation Span Accuracy | Whether the quoted text matches the exact cited source span |
 | Abstention Accuracy | Whether the system abstains on unanswerable questions |
-| P50/P95/P99 chat latency | Retrieval plus Gemini answer-generation latency |
+| P50/P95/P99 chat latency | Retrieval plus Groq answer-generation latency |
 
 For each RAGAS metric the summary includes scored queries, eligible queries, and metric coverage. Failed judge calls are kept in query-level `metric_errors`, not silently imputed.
 
@@ -238,13 +239,13 @@ poetry lock
 poetry install --with dev
 ~~~
 
-Set `GEMINI_API_KEY` and the retrieval settings in `backend/.env`. Before running the evaluations, ensure PostgreSQL contains the labelled documents and clauses. Evaluation creates temporary vector-store directories and will download configured Sentence Transformers models if they are not already cached.
+Set `GROQ_API_KEY`, `GROQ_MODEL`, and the retrieval settings in `backend/.env`. Before running the evaluations, ensure PostgreSQL contains the labelled documents and clauses. Evaluation creates temporary vector-store directories and will download configured Sentence Transformers models if they are not already cached.
 
-Record the dataset version, embedding model, query instruction, cross-encoder model, Gemini model, RAGAS version, environment, and evaluator arguments with each experiment. Warm models before benchmarking latency. Repeat runs under the target deployment environment and inspect the per-query CSV; aggregate metrics alone can hide failures on dates, amounts, negations, exceptions, and multi-clause questions.
+Record the dataset version, embedding model, query instruction, cross-encoder model, Groq model, RAGAS version, environment, and evaluator arguments with each experiment. Warm models before benchmarking latency. Repeat runs under the target deployment environment and inspect the per-query CSV; aggregate metrics alone can hide failures on dates, amounts, negations, exceptions, and multi-clause questions.
 
 ## Committed benchmark snapshot (3-query smoke test)
 
-The committed report at `artifacts/retrieval-ragas-evaluation/retrieval_ragas_summary.json` records a smoke test over **3 queries from 1 sample document**, with `top_k=5`, `BAAI/bge-large-en-v1.5` embeddings (1024 dimensions), and `gemini-3.5-flash-lite` as the RAGAS judge.
+The committed report at `artifacts/retrieval-ragas-evaluation/retrieval_ragas_summary.json` records a historical smoke test over **3 queries from 1 sample document**, with `top_k=5`, `BAAI/bge-large-en-v1.5` embeddings (1024 dimensions), and `gemini-3.5-flash-lite` as the judge. This artifact predates the Groq setup and is not a Groq evaluation result.
 
 | Retrieval variant | Recall@5 | Precision@5 | Context Precision | Context Recall | P50 latency (ms) | P95 latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|

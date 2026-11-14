@@ -74,7 +74,7 @@ def test_score_document_risk_success(mock_db):
         clause_id="doc-123-clause-0001",
         clause_pk="clause-pk-1",
         category=ClauseCategory.TERMINATION_EXIT,
-        model_version="gemini-3.6-flash",
+        model_version="llama-3.1-8b-instant",
     )
 
     service = RiskService(db=mock_db)
@@ -143,7 +143,7 @@ def test_get_risk_dashboard_enriched_metadata(mock_db):
         clause_id="doc-123-clause-0001",
         clause_pk="clause-pk-1",
         category=ClauseCategory.PENALTY_FEES,
-        model_version="gemini-3.6-flash",
+        model_version="llama-3.1-8b-instant",
     )
 
     service = RiskService(db=mock_db)

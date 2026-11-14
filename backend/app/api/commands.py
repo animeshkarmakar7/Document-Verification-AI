@@ -25,7 +25,7 @@ from app.services.explanation_service import (
     ExplanationServiceError,
     InvalidDocumentStatusError as ExplanationInvalidStatusError,
 )
-from app.services.gemini_classifier import ClassificationError
+from app.services.llm_classifier import ClassificationError
 from app.services.ocr_service import DocumentNotFoundError, DocumentNotReadyForOCRError
 from app.services.kafka_service import KafkaEventPublisher
 from app.services.rag_service import (

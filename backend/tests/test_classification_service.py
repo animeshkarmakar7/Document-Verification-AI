@@ -12,7 +12,7 @@ from app.services.classification_service import (
     ClauseClassificationService,
     DocumentNotReadyForClassificationError,
 )
-from app.services.gemini_classifier import ClassificationResult
+from app.services.llm_classifier import ClassificationResult
 from app.services.ocr_service import DocumentNotFoundError
 
 
@@ -136,7 +136,7 @@ def patch_repositories(monkeypatch):
 
 def test_classify_document_success():
     mock_classifier = MagicMock()
-    mock_classifier.model_name = "gemini-2.0-flash"
+    mock_classifier.model_name = "llama-3.1-8b-instant"
     mock_classifier.classify_batch.return_value = [
         ClassificationResult(
             clause_id="doc-1-clause-0001",
@@ -178,7 +178,7 @@ def test_list_classifications_and_get_clause_classification():
         clause_pk="pk-1",
         clause_id="doc-1-clause-0001",
         category=ClauseCategory.PAYMENT_TERMS,
-        model_version="gemini-2.0-flash",
+        model_version="llama-3.1-8b-instant",
         raw_response={},
         source_start=0,
         source_end=20,

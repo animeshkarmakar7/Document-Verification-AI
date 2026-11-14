@@ -20,7 +20,6 @@ from app.config.settings import settings
 from app.database.database import SessionLocal
 from app.repositories.clause_repository import ClauseRepository
 from app.services.vector_store_service import VectorStoreService
-from app.services.gemini_rate_limiter import create_gemini_async_http_client
 from evaluation.metrics import evaluate_query, percentile, summarize
 from evaluation.retrievers import RetrievalVariants
 
@@ -196,14 +195,14 @@ async def run_evaluation(args: argparse.Namespace) -> None:
             raise ValueError("--limit must be positive")
         records = records[: args.limit]
 
-    judge_model = args.judge_model or "gemini-3.5-flash-lite"
+    judge_model = args.judge_model or settings.GROQ_MODEL
     ragas_metrics = {}
     openai_client = None
 
     if not args.skip_ragas:
-        if not settings.GEMINI_API_KEY:
+        if not settings.GROQ_API_KEY:
             raise RuntimeError(
-                "GEMINI_API_KEY is required for Ragas evaluation. "
+                "GROQ_API_KEY is required for Ragas evaluation. "
                 "Set it in backend/.env or use --skip-ragas for IR-only evaluation."
             )
         try:
@@ -212,9 +211,8 @@ async def run_evaluation(args: argparse.Namespace) -> None:
             from ragas.metrics.collections import ContextPrecision, ContextRecall
 
             openai_client = AsyncOpenAI(
-                api_key=settings.GEMINI_API_KEY,
-                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-                http_client=create_gemini_async_http_client(),
+                api_key=settings.GROQ_API_KEY,
+                base_url="https://api.groq.com/openai/v1",
             )
             judge_llm = llm_factory(
                 judge_model,
@@ -432,7 +430,7 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         "embedding_model": vector_store.model_name,
         "embedding_dimension": embedding_dimension,
         "judge_model": judge_model if not args.skip_ragas else "none (skipped)",
-        "gemini_min_request_interval_seconds": settings.GEMINI_MIN_REQUEST_INTERVAL_SECONDS,
+        "provider": "groq" if not args.skip_ragas else "none (skipped)",
         "isolated_vector_store_directory": vector_store_directory,
         "variants": {},
     }
@@ -501,7 +499,7 @@ def main():
     )
     parser.add_argument("--top-k", type=int, default=5, help="Final Top-K contexts to evaluate")
     parser.add_argument("--limit", type=int, help="Limit number of queries evaluated")
-    parser.add_argument("--judge-model", help="Gemini judge model name (defaults to GEMINI_MODEL)")
+    parser.add_argument("--judge-model", help="Groq judge model name (defaults to GROQ_MODEL)")
     parser.add_argument(
         "--request-delay",
         type=float,

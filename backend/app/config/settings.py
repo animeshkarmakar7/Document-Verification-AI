@@ -28,14 +28,9 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_MB: int = 10
     LOG_LEVEL: str = "INFO"
 
-    GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.6-flash"
-    GEMINI_CLASSIFICATION_BATCH_SIZE: int = 10
-    GEMINI_MIN_REQUEST_INTERVAL_SECONDS: float = 12.5
-
-    # Groq / LLaMA3 fallback LLM (free tier at console.groq.com)
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama3-8b-8192"
+    GROQ_MODEL: str = "llama-3.1-8b-instant"
+    LLM_CLASSIFICATION_BATCH_SIZE: int = 10
 
     EMBEDDING_MODEL: str = "BAAI/bge-large-en-v1.5"
     EMBEDDING_QUERY_INSTRUCTION: str = "Represent this sentence for searching relevant passages:"

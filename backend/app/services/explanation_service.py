@@ -7,10 +7,10 @@ from app.repositories.classification_repository import ClassificationRepository
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.explanation_repository import ExplanationRepository
 from app.repositories.ocr_repository import OCRRepository
-from app.services.gemini_explainer import (
+from app.services.llm_explainer import (
     CONFIDENCE_THRESHOLD,
     ExplanationError,
-    GeminiExplainer,
+    LLMExplainer,
     InputClauseToExplain,
 )
 from sqlalchemy.orm import Session
@@ -42,14 +42,14 @@ class ExplanationGenerationError(ExplanationServiceError):
 
 class ExplanationService:
 
-    def __init__(self, db: Session, explainer: GeminiExplainer | None = None):
+    def __init__(self, db: Session, explainer: LLMExplainer | None = None):
         self.db = db
         self.doc_repo = DocumentRepository(db)
         self.clause_repo = ClauseRepository(db)
         self.class_repo = ClassificationRepository(db)
         self.expl_repo = ExplanationRepository(db)
         self.ocr_repo = OCRRepository(db)
-        self.explainer = explainer or GeminiExplainer()
+        self.explainer = explainer or LLMExplainer()
 
     def explain_document(
         self, document_id: str, force: bool = False

@@ -1,14 +1,13 @@
 import json
 import logging
 from dataclasses import dataclass
-from google import genai
-from google.genai import types
+from typing import Any
 from pydantic import BaseModel, Field
 
 from app.config.settings import settings
 from app.models.enums import ClauseCategory
 
-from app.services.llm_router import LLMRouter, LLMUnavailableError
+from app.services.llm_router import LLMRouter
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +36,7 @@ class ClassificationResult:
     raw_response: dict
 
 
-class GeminiClassifier:
+class LLMClassifier:
 
     def __init__(
         self,
@@ -45,29 +44,20 @@ class GeminiClassifier:
         model_name: str | None = None,
         router: LLMRouter | None = None,
     ):
-        self.api_key = api_key if api_key is not None else settings.GEMINI_API_KEY
-        self.model_name = model_name or settings.GEMINI_MODEL
-        self._client: genai.Client | None = None
+        self.api_key = api_key if api_key is not None else settings.GROQ_API_KEY
+        self.model_name = model_name or settings.GROQ_MODEL
         self.router = router or LLMRouter(
-            gemini_api_key=self.api_key,
-            gemini_model=self.model_name,
+            groq_api_key=self.api_key,
+            groq_model=self.model_name,
         )
 
     @property
-    def client(self) -> genai.Client:
-        if self._client is not None:
-            return self._client
-        if not self.api_key:
-            raise ClassificationError(
-                "GEMINI_API_KEY is not set in environment or settings."
-            )
-        self._client = self.router.gemini_client
-        return self._client
+    def client(self):
+        return self.router.groq_client
 
     @client.setter
     def client(self, value: Any) -> None:
-        self._client = value
-        self.router.gemini_client = value
+        self.router.groq_client = value
 
     def classify_batch(
         self,
@@ -76,8 +66,8 @@ class GeminiClassifier:
         if not clauses:
             return []
 
-        if not self.api_key and not self._client and not self.router.groq_client and not self.router._check_ollama():
-            raise ClassificationError("No LLM provider is configured for classification.")
+        if not self.router.groq_client:
+            raise ClassificationError("GROQ_API_KEY is required for classification.")
 
         prompt_payload = [
             {
@@ -95,35 +85,16 @@ class GeminiClassifier:
             "Return a JSON object containing a 'classifications' array matching the requested schema."
         )
 
-        if self._client is not None:
-            self.router.gemini_client = self._client
-
         try:
-            # If a mock client was explicitly injected (unit tests), isolate the call to it
-            if self._client is not None and getattr(self._client, "_is_mock", False) or hasattr(self._client, "models"):
-                from google.genai import types
-                resp = self._client.models.generate_content(
-                    model=self.model_name,
-                    contents=json.dumps(prompt_payload),
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=ClauseClassificationBatchOutput,
-                        system_instruction=system_instruction,
-                        temperature=0.0,
-                    ),
-                )
-                raw = resp.text or "{}"
-                batch_output = ClauseClassificationBatchOutput(**json.loads(raw))
-            else:
-                batch_output = self.router.generate_structured(
-                    prompt=json.dumps(prompt_payload),
-                    schema=ClauseClassificationBatchOutput,
-                    system=system_instruction,
-                    temperature=0.0,
-                )
+            batch_output = self.router.generate_structured(
+                prompt=json.dumps(prompt_payload),
+                schema=ClauseClassificationBatchOutput,
+                system=system_instruction,
+                temperature=0.0,
+            )
         except Exception as exc:
             logger.warning(f"Classification LLM call failed: {exc}")
-            raise ClassificationError(f"Gemini API error: {exc}") from exc
+            raise ClassificationError(f"Groq API error: {exc}") from exc
 
         result_map = {item.clause_id: item for item in batch_output.classifications}
         expected_ids = {clause["clause_id"] for clause in clauses}

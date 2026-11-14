@@ -7,7 +7,7 @@ from app.models.classification import ClauseClassification
 from app.models.document import Document
 from app.models.enums import ClauseCategory, DocumentStatus
 from app.models.explanation import ClauseExplanation
-from app.services.gemini_explainer import ClauseExplanationItem
+from app.services.llm_explainer import ClauseExplanationItem
 from app.services.explanation_service import (
     DocumentNotFoundError,
     ExplanationService,
@@ -74,7 +74,7 @@ def test_explain_document_success(mock_db):
         clause_id="doc-1-clause-0001",
         clause_pk="clause-pk-1",
         category=ClauseCategory.TERMINATION_EXIT,
-        model_version="gemini-3.6-flash",
+        model_version="llama-3.1-8b-instant",
     )
 
     service = ExplanationService(db=mock_db)
