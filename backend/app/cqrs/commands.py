@@ -1,4 +1,5 @@
 import logging
+import hashlib
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -171,9 +172,33 @@ class DocumentCommandHandler:
         if extension not in SUPPORTED_EXTENSIONS:
             raise CommandValidationError(f"Unsupported file extension: {extension}")
 
+        if request.content_type not in EXTENSION_MIME_TYPES[extension]:
+            raise CommandValidationError("File extension and content type do not match.")
+
+        max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+        if request.file_size > max_bytes:
+            raise CommandValidationError(
+                f"File exceeds the maximum allowed size of {settings.MAX_UPLOAD_SIZE_MB} MB."
+            )
+
+        if not self.storage_service.file_exists(request.object_key):
+            raise CommandValidationError("Uploaded object was not found in storage.")
+
+        actual_size = self.storage_service.get_file_size(request.object_key)
+        if actual_size != request.file_size or actual_size > max_bytes:
+            self.storage_service.delete_file(request.object_key)
+            raise CommandValidationError("Uploaded object size does not match the request or exceeds the configured maximum.")
+
+        actual_sha256 = hashlib.sha256(self.storage_service.download_file(request.object_key)).hexdigest()
+        if actual_sha256.lower() != request.sha256.lower():
+            self.storage_service.delete_file(request.object_key)
+            raise CommandValidationError("Uploaded object SHA-256 does not match the request.")
+
         existing_document = self.document_repo.get_by_sha256(request.sha256)
         if existing_document is not None:
             document = existing_document
+            if existing_document.object_key != request.object_key:
+                self.storage_service.delete_file(request.object_key)
         else:
             document = Document(
                 id=request.document_id,

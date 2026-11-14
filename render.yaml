@@ -43,7 +43,7 @@ services:
       - key: CELERY_RESULT_BACKEND
         value: redis://red-placeholder:6379/0
       - key: MAX_UPLOAD_SIZE_MB
-        value: "50"
+        value: "10"
       - key: LOG_LEVEL
         value: INFO
       - key: ENVIRONMENT

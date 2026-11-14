@@ -24,7 +24,7 @@ class CompleteDirectUploadRequest(BaseModel):
     filename: str = Field(..., min_length=1, max_length=255)
     content_type: str
     file_size: int = Field(..., gt=0)
-    sha256: str = Field(..., min_length=64, max_length=64)
+    sha256: str = Field(..., pattern="^[a-fA-F0-9]{64}$")
     object_key: str
     processing_pool: str = Field(default="cpu", pattern="^(cpu|gpu)$")
 

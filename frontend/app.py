@@ -715,18 +715,20 @@ with tab_risk:
 
     try:
         dashboard = get(f"queries/documents/{doc_id}/risk-dashboard")
-        overall_score = dashboard.get("overall_risk_score", 0)
+        overall_score = dashboard.get("overall_risk_score")
         high_cnt = dashboard.get("high_risk_count", 0)
         med_cnt = dashboard.get("medium_risk_count", 0)
         low_cnt = dashboard.get("low_risk_count", 0)
 
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric(T["overall_risk"], f"{overall_score} / 100")
+        score_display = f"{overall_score} / 100" if overall_score is not None else "Not scored"
+        c1.metric(T["overall_risk"], score_display)
         c2.metric(T["high_risk_cnt"], high_cnt)
         c3.metric(T["med_risk_cnt"], med_cnt)
         c4.metric(T["low_risk_cnt"], low_cnt)
 
-        st.progress(min(overall_score / 100.0, 1.0))
+        if overall_score is not None:
+            st.progress(min(overall_score / 100.0, 1.0))
         st.divider()
 
         # Load clauses for verbatim text matching
@@ -741,7 +743,7 @@ with tab_risk:
         all_risks = dashboard.get("clauses", [])
 
         if not all_risks:
-            st.success(T["no_risks"])
+            st.info("Risk analysis has not been completed or produced any clause results.")
         else:
             col_filter1, col_filter2 = st.columns([1, 1])
             with col_filter1:

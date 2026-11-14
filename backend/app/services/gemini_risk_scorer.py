@@ -24,7 +24,8 @@ class ClauseRiskItem(BaseModel):
         description="Detailed legal analysis explaining potential risks, liabilities, or ambiguity."
     )
     similarity_score: float = Field(
-        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Similarity score (0.0 to 1.0) against benchmark unfair legal terms.",
     )
 
@@ -81,8 +82,8 @@ class GeminiRiskScorer:
         if not clauses:
             return []
 
-        if not self.api_key and not self._client:
-            raise RiskScoringError("GEMINI_API_KEY is missing.")
+        if not self.api_key and not self._client and not self.router.groq_client and not self.router._check_ollama():
+            raise RiskScoringError("No LLM provider is configured for risk scoring.")
 
         prompt_payload = [
             {
@@ -137,6 +138,14 @@ class GeminiRiskScorer:
         result_map = {
             item.clause_id: item for item in batch_output.risk_scores
         }
+        expected_ids = {clause["clause_id"] for clause in clauses}
+        returned_ids = set(result_map)
+        if returned_ids != expected_ids or len(batch_output.risk_scores) != len(clauses):
+            missing_ids = sorted(expected_ids - returned_ids)
+            unexpected_ids = sorted(returned_ids - expected_ids)
+            raise RiskScoringError(
+                f"Risk scoring response clause IDs did not match request; missing={missing_ids}, unexpected={unexpected_ids}."
+            )
 
         results = []
         for clause in clauses:
@@ -148,19 +157,11 @@ class GeminiRiskScorer:
                         clause_id=cid,
                         risk_level=item.risk_level,
                         risk_reason=item.risk_reason,
-                        similarity_score=min(max(item.similarity_score, 0.0), 1.0),
+                        similarity_score=item.similarity_score,
                         raw_response=item.model_dump(),
                     )
                 )
             else:
-                results.append(
-                    RiskScoringResult(
-                        clause_id=cid,
-                        risk_level=RiskLevel.LOW,
-                        risk_reason="Standard text with low legal risk.",
-                        similarity_score=0.0,
-                        raw_response={"fallback": True},
-                    )
-                )
+                raise RiskScoringError(f"Risk scoring response omitted clause '{cid}'.")
 
         return results

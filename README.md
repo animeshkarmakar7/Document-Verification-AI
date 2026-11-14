@@ -482,7 +482,9 @@ The validation layer checks:
 - maximum file size
 - file magic bytes/signature
 
-The current default maximum is configured through `MAX_UPLOAD_SIZE_MB`.
+The default maximum is **10 MB**, configured through `MAX_UPLOAD_SIZE_MB`. The multipart and raw upload endpoints enforce the limit while reading bytes. Presigned upload completion checks the stored object's actual size and SHA-256 before recording it for ingestion.
+
+Analysis services do not substitute rule-generated clause explanations, classifications, risk evaluations, or document summaries when model generation fails. They reject incomplete clause batches and unverified summary citations, return an error, and retain prior results when a forced re-analysis fails before saving replacements. A missing risk result is exposed as unscored instead of a zero-risk score.
 
 ## 2. Hash before expensive processing
 
@@ -1122,9 +1124,7 @@ A SHA-256 hash can tell the system that two byte streams are identical; it does 
 
 # Search Quality and Evaluation
 
-The retrieval implementation is substantial, but the repository currently does **not** contain a dedicated gold-standard retrieval/RAG benchmark or a RAGAS-style evaluation harness.
-
-Therefore this project should **not claim a numerical retrieval accuracy, faithfulness, precision, recall or answer-quality score that is not actually measured in the repository**.
+The repository contains retrieval and RAGAS evaluation runners, but the checked-in starter dataset and artifacts are not a reviewed, held-out legal-domain benchmark. Do not claim numerical retrieval accuracy, faithfulness, precision, recall, or answer quality from those artifacts until the dataset labels and run provenance have been independently reviewed.
 
 ## What is currently implemented and testable
 
@@ -1139,11 +1139,11 @@ Therefore this project should **not claim a numerical retrieval accuracy, faithf
 | RAG service | Automated tests present |
 | Vector search | Automated tests present |
 | Storage | Automated tests present |
-| End-to-end retrieval benchmark | Not currently published |
-| Retrieval Precision@K / Recall@K | Not currently published |
-| MRR / nDCG | Not currently published |
-| Faithfulness / groundedness benchmark | Not currently published |
-| Production latency / cost benchmark | Not currently published |
+| Retrieval evaluation runner | Implemented; requires a reviewed gold dataset and configured retrieval services |
+| Retrieval Precision@K / Recall@K, MRR, nDCG | Computed by the retrieval runners; no reviewed production score is claimed |
+| RAGAS faithfulness and context metrics | Computed by the RAGAS runners; no reviewed production score is claimed |
+| Citation, quote-match, and abstention diagnostics | Included in the end-to-end RAG evaluation runner |
+| Production latency / cost benchmark | Not established |
 
 ## Recommended evaluation protocol
 
@@ -1394,7 +1394,7 @@ poetry run pytest -v
 The current settings include:
 
 ```text
-MAX_UPLOAD_SIZE_MB                 = 50
+MAX_UPLOAD_SIZE_MB                 = 10
 PDF_SHARD_SIZE_PAGES               = 50
 PDF_TEXT_PAGE_BATCH_SIZE           = 25
 SCANNED_PDF_OCR_PAGE_BATCH_SIZE    = 5

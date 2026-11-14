@@ -76,8 +76,8 @@ class GeminiClassifier:
         if not clauses:
             return []
 
-        if not self.api_key and not self._client:
-            raise ClassificationError("GEMINI_API_KEY is missing.")
+        if not self.api_key and not self._client and not self.router.groq_client and not self.router._check_ollama():
+            raise ClassificationError("No LLM provider is configured for classification.")
 
         prompt_payload = [
             {
@@ -125,9 +125,15 @@ class GeminiClassifier:
             logger.warning(f"Classification LLM call failed: {exc}")
             raise ClassificationError(f"Gemini API error: {exc}") from exc
 
-        result_map = {
-            item.clause_id: item for item in batch_output.classifications
-        }
+        result_map = {item.clause_id: item for item in batch_output.classifications}
+        expected_ids = {clause["clause_id"] for clause in clauses}
+        returned_ids = set(result_map)
+        if returned_ids != expected_ids or len(batch_output.classifications) != len(clauses):
+            missing_ids = sorted(expected_ids - returned_ids)
+            unexpected_ids = sorted(returned_ids - expected_ids)
+            raise ClassificationError(
+                f"Classification response clause IDs did not match request; missing={missing_ids}, unexpected={unexpected_ids}."
+            )
 
         results = []
         for clause in clauses:
@@ -142,13 +148,7 @@ class GeminiClassifier:
                     )
                 )
             else:
-                results.append(
-                    ClassificationResult(
-                        clause_id=cid,
-                        category=ClauseCategory.OTHER,
-                        raw_response={"fallback": True, "reason": "Missing in LLM response"},
-                    )
-                )
+                raise ClassificationError(f"Classification response omitted clause '{cid}'.")
 
         return results
 

@@ -8,6 +8,7 @@ from app.schemas.explanation import ClauseExplanationResponse, ReadabilityReport
 from app.services.explanation_service import (
     DocumentNotFoundError,
     ExplanationService,
+    ExplanationGenerationError,
     ExplanationServiceError,
     InvalidDocumentStatusError,
 )
@@ -32,6 +33,8 @@ def explain_document(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
     except InvalidDocumentStatusError as e:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)) from e
+    except ExplanationGenerationError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
     except ExplanationServiceError as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)) from e
 
@@ -69,6 +72,8 @@ def get_readability_report(
         return service.get_readability_report(document_id=document_id)
     except DocumentNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
+    except ExplanationGenerationError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
     except ExplanationServiceError as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)) from e
 
@@ -105,6 +110,8 @@ def get_document_summary(
         return service.get_document_summary(document_id=document_id)
     except DocumentNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
+    except ExplanationGenerationError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
     except ExplanationServiceError as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)) from e
 

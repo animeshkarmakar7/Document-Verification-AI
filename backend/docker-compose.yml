@@ -24,7 +24,7 @@ services:
       STORAGE_BUCKET: legal-documents
       STORAGE_REGION: us-east-1
 
-      MAX_UPLOAD_SIZE_MB: 50
+      MAX_UPLOAD_SIZE_MB: 10
       LOG_LEVEL: INFO
 
       GEMINI_API_KEY: ${GEMINI_API_KEY}

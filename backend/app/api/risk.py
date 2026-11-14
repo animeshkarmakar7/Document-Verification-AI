@@ -11,6 +11,7 @@ from app.schemas.risk import (
 from app.services.risk_service import (
     DocumentNotFoundError,
     InvalidDocumentStatusError,
+    RiskEvaluationFailedError,
     RiskService,
     RiskServiceError,
 )
@@ -39,6 +40,8 @@ def score_document_risk(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
         ) from e
+    except RiskEvaluationFailedError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
     except RiskServiceError as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
@@ -65,6 +68,8 @@ def get_risk_dashboard(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
         ) from e
+    except RiskEvaluationFailedError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
     except RiskServiceError as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)

@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.config.settings import settings
 
-from app.services.llm_router import LLMRouter, LLMUnavailableError
+from app.services.llm_router import LLMRouter
 
 logger = logging.getLogger(__name__)
 
@@ -102,32 +102,23 @@ class GeminiExplainer:
         self, clauses: list[InputClauseToExplain]
     ) -> list[ClauseExplanationItem]:
         """
-        Explain clauses in small chunks to stay within the free-tier
-        250 000 input-token-per-minute quota.
-
-        Each chunk of ``_EXPLAIN_CHUNK_SIZE`` clauses is sent as a separate
-        API call.  On a 429 (rate limit) or 503 (overload) response the call
-        is retried up to ``_MAX_RETRIES`` times with exponential back-off
-        before falling back to the rule-based summary.
+        Explain clauses in small batches and fail the operation when a
+        complete grounded response cannot be produced.
         """
-        import time
-
-        _EXPLAIN_CHUNK_SIZE = 10   # clauses per Gemini call
-        _MAX_RETRIES = 3
-        _BACKOFF_BASE = 15         # seconds (15 → 30 → 60)
+        batch_size = 10
 
         if not clauses:
             return []
 
-        if not self.client:
-            return [self._explain_fallback(c) for c in clauses]
+        if not self.client and not self.router.groq_client and not self.router._check_ollama():
+            raise ExplanationError("No LLM provider is configured for clause explanations.")
 
         results: list[ClauseExplanationItem] = []
 
         # Split into chunks
         chunks = [
-            clauses[i: i + _EXPLAIN_CHUNK_SIZE]
-            for i in range(0, len(clauses), _EXPLAIN_CHUNK_SIZE)
+            clauses[i: i + batch_size]
+            for i in range(0, len(clauses), batch_size)
         ]
 
         for chunk_idx, chunk in enumerate(chunks):
@@ -152,40 +143,24 @@ class GeminiExplainer:
                     temperature=0.2,
                 )
                 result_map = {item.clause_id: item for item in batch.explanations}
-                chunk_results = [
-                    result_map.get(c.clause_id, self._explain_fallback(c))
-                    for c in chunk
-                ]
+                expected_ids = {clause.clause_id for clause in chunk}
+                returned_ids = set(result_map)
+                if returned_ids != expected_ids or len(batch.explanations) != len(chunk):
+                    missing_ids = sorted(expected_ids - returned_ids)
+                    unexpected_ids = sorted(returned_ids - expected_ids)
+                    raise ExplanationError(f"Explanation response clause IDs did not match request; missing={missing_ids}, unexpected={unexpected_ids}.")
+                chunk_results = [result_map[c.clause_id] for c in chunk]
             except Exception as e:
                 logger.warning(
-                    f"LLM explanation chunk {chunk_idx + 1}/{len(chunks)} failed, using fallback: {e}"
+                    f"LLM explanation chunk {chunk_idx + 1}/{len(chunks)} failed: {e}"
                 )
-                chunk_results = [self._explain_fallback(c) for c in chunk]
+                raise ExplanationError(
+                    f"LLM explanation chunk {chunk_idx + 1}/{len(chunks)} failed: {e}"
+                ) from e
 
             results.extend(chunk_results)
 
         return results
-
-    def _explain_fallback(self, clause: InputClauseToExplain) -> ClauseExplanationItem:
-        word_count = len(clause.text.split())
-        if word_count < 10:
-            return ClauseExplanationItem(
-                clause_id=clause.clause_id,
-                plain_summary="This clause is too brief to summarize reliably. Please consult a professional.",
-                confidence=0.3,
-                is_grounded=False,
-            )
-        summary = (
-            f"This clause covers {clause.category.replace('_', ' ').lower()} terms. "
-            f"It establishes obligations or rights related to this area of the agreement. "
-            f"Review this section carefully with a legal professional to understand your specific obligations."
-        )
-        return ClauseExplanationItem(
-            clause_id=clause.clause_id,
-            plain_summary=summary,
-            confidence=0.55,
-            is_grounded=False,
-        )
 
     def compute_readability(self, text: str) -> float:
         return round(_flesch_kincaid_grade(text), 2)
@@ -194,21 +169,13 @@ class GeminiExplainer:
         self, clauses: list[InputClauseToExplain]
     ) -> DocumentSummaryOutput:
         if not clauses:
-            return DocumentSummaryOutput(
-                title="Legal Document",
-                document_type="Contract",
-                executive_summary="No clause content provided for summary generation.",
-                key_points=[],
-                important_dates_fees=[],
-                user_obligations=[],
-                user_rights=[],
-            )
+            raise ExplanationError("No clause content is available for summary generation.")
 
         if not self.client and not self.router.groq_client and not self.router._check_ollama():
-            return self._summary_fallback(clauses)
+            raise ExplanationError("No LLM provider is configured for document summaries.")
 
         full_text = "\n\n".join(
-            f"[{c.clause_id} | Page {c.page_number or 1} | {c.category}]: {c.text}" for c in clauses[:30]
+            f"[{c.clause_id} | Page {c.page_number or 'unknown'} | {c.category}]: {c.text}" for c in clauses
         )
         prompt = (
             "You are a senior legal analyst synthesizing an Executive Document Summary Report for a user.\n"
@@ -220,7 +187,7 @@ class GeminiExplainer:
             "- key_points: Array of items, each containing:\n"
             "    * statement: Summary of the core provision\n"
             "    * clause_id: Matching clause_id from input\n"
-            "    * source_location: Human-friendly page reference strictly in format 'Page X' (e.g. 'Page 1' or 'Page 2')\n"
+            "    * source_location: The exact page reference supplied with the clause, or 'Page unknown' if no page is known\n"
             "    * verbatim_proof: Exact verbatim sentence quoted directly from the input text as evidence\n"
             "- important_dates_fees: Array of VerifiedSummaryItem for payment terms, fees, notice periods, or dates\n"
             "- user_obligations: Array of VerifiedSummaryItem for what the user is required to do or pay\n"
@@ -229,56 +196,25 @@ class GeminiExplainer:
         )
 
         try:
-            return self.router.generate_structured(
+            result = self.router.generate_structured(
                 prompt=prompt,
                 schema=DocumentSummaryOutput,
                 temperature=0.2,
             )
+            clauses_by_id = {clause.clause_id: clause for clause in clauses}
+            for field_name in ("key_points", "important_dates_fees", "user_obligations", "user_rights"):
+                for item in getattr(result, field_name):
+                    source_clause = clauses_by_id.get(item.clause_id)
+                    if source_clause is None:
+                        raise ExplanationError(f"Summary item references unknown clause '{item.clause_id}'.")
+                    if not item.verbatim_proof or item.verbatim_proof not in source_clause.text:
+                        raise ExplanationError(f"Summary evidence is not an exact quote from clause '{item.clause_id}'.")
+                    expected_location = f"Page {source_clause.page_number or 'unknown'}"
+                    if item.source_location != expected_location:
+                        raise ExplanationError(f"Summary item for clause '{item.clause_id}' has an invalid source location.")
+            return result
         except Exception as e:
-            logger.warning(f"LLM document summary generation failed, using fallback: {e}")
-            return self._summary_fallback(clauses)
-
-    def _summary_fallback(self, clauses: list[InputClauseToExplain]) -> DocumentSummaryOutput:
-        categories = list(set(c.category for c in clauses))
-        total = len(clauses)
-        top = clauses[0] if clauses else None
-        top_page = f"Page {top.page_number or 1}" if top else "Page 1"
-        
-        fallback_item = VerifiedSummaryItem(
-            statement=f"Document contains {total} segmented provisions across categories including {', '.join(categories[:3])}.",
-            clause_id=top.clause_id if top else "N/A",
-            source_location=top_page,
-            verbatim_proof=top.text[:150] if top else "No text evidence available.",
-        )
-        return DocumentSummaryOutput(
-            title="Legal Document Summary",
-            document_type="Legal Agreement",
-            executive_summary=f"This document comprises {total} clauses across key legal areas including {', '.join(categories[:4])}.",
-            key_points=[fallback_item],
-            important_dates_fees=[
-                VerifiedSummaryItem(
-                    statement="Review extracted clause provisions for specific fee structures and notice periods.",
-                    clause_id=top.clause_id if top else "N/A",
-                    source_location=top_page,
-                    verbatim_proof=top.text[:120] if top else "Evidence in clause text.",
-                )
-            ],
-            user_obligations=[
-                VerifiedSummaryItem(
-                    statement="Comply with specified contractual requirements as outlined in the text.",
-                    clause_id=top.clause_id if top else "N/A",
-                    source_location=top_page,
-                    verbatim_proof=top.text[:120] if top else "Evidence in clause text.",
-                )
-            ],
-            user_rights=[
-                VerifiedSummaryItem(
-                    statement="Standard contractual rights and remedies as stated in the agreement.",
-                    clause_id=top.clause_id if top else "N/A",
-                    source_location=top_page,
-                    verbatim_proof=top.text[:120] if top else "Evidence in clause text.",
-                )
-            ],
-        )
+            logger.warning(f"LLM document summary generation failed: {e}")
+            raise ExplanationError(f"LLM document summary generation failed: {e}") from e
 
 

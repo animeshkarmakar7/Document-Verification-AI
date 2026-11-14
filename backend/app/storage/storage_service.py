@@ -76,6 +76,9 @@ class _LocalStorageBackend:
     def file_exists(self, object_key: str) -> bool:
         return self._path(object_key).exists()
 
+    def get_file_size(self, object_key: str) -> int:
+        return self._path(object_key).stat().st_size
+
     # --------------------------------------------------------------------------
     def _path(self, object_key: str) -> Path:
         # Sanitise the key so it is safe as a filesystem path.
@@ -150,6 +153,10 @@ class _S3StorageBackend:
         except ClientError:
             return False
 
+    def get_file_size(self, object_key: str) -> int:
+        response = self.client.head_object(Bucket=self.bucket, Key=object_key)
+        return int(response["ContentLength"])
+
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Public facade
@@ -194,6 +201,9 @@ class StorageService:
 
     def file_exists(self, object_key: str) -> bool:
         return self._backend.file_exists(object_key)
+
+    def get_file_size(self, object_key: str) -> int:
+        return self._backend.get_file_size(object_key)
 
     # Legacy alias used by some older code paths
     def ensure_bucket_exists(self) -> None:

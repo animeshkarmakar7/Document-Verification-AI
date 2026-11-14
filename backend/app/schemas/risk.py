@@ -43,7 +43,7 @@ class HighRiskClauseDetail(BaseModel):
 
 class RiskDashboardResponse(BaseModel):
     document_id: str
-    overall_risk_score: int = Field(..., ge=0, le=100)
+    overall_risk_score: int | None = Field(None, ge=0, le=100)
     total_clauses: int
     high_risk_count: int
     medium_risk_count: int

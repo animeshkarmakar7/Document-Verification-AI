@@ -9,6 +9,7 @@ from app.repositories.explanation_repository import ExplanationRepository
 from app.repositories.ocr_repository import OCRRepository
 from app.services.gemini_explainer import (
     CONFIDENCE_THRESHOLD,
+    ExplanationError,
     GeminiExplainer,
     InputClauseToExplain,
 )
@@ -32,6 +33,10 @@ class DocumentNotFoundError(ExplanationServiceError):
 
 
 class InvalidDocumentStatusError(ExplanationServiceError):
+    pass
+
+
+class ExplanationGenerationError(ExplanationServiceError):
     pass
 
 
@@ -69,9 +74,6 @@ class ExplanationService:
         if existing and not force:
             return existing
 
-        if existing and force:
-            self.expl_repo.delete_by_document(document_id)
-
         clauses = self.clause_repo.list_by_document(document_id)
         if not clauses:
             return []
@@ -95,7 +97,15 @@ class ExplanationService:
             )
             clause_map[clause.clause_id] = clause
 
-        explained_items = self.explainer.explain_batch(inputs)
+        try:
+            explained_items = self.explainer.explain_batch(inputs)
+        except ExplanationError as exc:
+            raise ExplanationGenerationError(str(exc)) from exc
+
+        expected_ids = set(clause_map)
+        returned_ids = {item.clause_id for item in explained_items}
+        if returned_ids != expected_ids or len(explained_items) != len(inputs):
+            raise ExplanationServiceError("Explanation results did not cover every clause exactly once.")
 
         entities = []
         for item in explained_items:
@@ -105,16 +115,8 @@ class ExplanationService:
             original_fk = self.explainer.compute_readability(clause_obj.text)
             summary_fk = self.explainer.compute_readability(item.plain_summary)
 
-            if item.confidence < CONFIDENCE_THRESHOLD:
-                item = item.model_copy(
-                    update={
-                        "plain_summary": (
-                            "We could not reliably summarize this clause. "
-                            "Please consult a qualified legal professional."
-                        ),
-                        "is_grounded": False,
-                    }
-                )
+            if item.confidence < CONFIDENCE_THRESHOLD and item.is_grounded:
+                item = item.model_copy(update={"is_grounded": False})
 
             entities.append(
                 ClauseExplanation(
@@ -132,6 +134,8 @@ class ExplanationService:
                 )
             )
 
+        if existing and force:
+            self.expl_repo.delete_by_document(document_id)
         saved = self.expl_repo.create_many(entities)
         doc.status = DocumentStatus.EXPLAINED
         self.db.commit()
@@ -149,13 +153,6 @@ class ExplanationService:
             raise DocumentNotFoundError(f"Document '{document_id}' not found")
 
         explanations = self.expl_repo.list_by_document(document_id)
-        if not explanations and doc.status in {
-            DocumentStatus.RISK_SCORED,
-            DocumentStatus.EXPLAINED,
-            DocumentStatus.CLASSIFIED,
-        }:
-            explanations = self.explain_document(document_id)
-
         if not explanations:
             return {
                 "document_id": document_id,
@@ -218,11 +215,11 @@ class ExplanationService:
                 page_offsets.append((curr_pos, curr_pos + p_text_len, p_num))
                 curr_pos += p_text_len + 2  # account for "\n\n" separator
 
-        def _get_page_num(start: int) -> int:
+        def _get_page_num(start: int) -> int | None:
             for p_start, p_end, p_num in page_offsets:
                 if p_start <= start <= p_end:
                     return p_num
-            return 1
+            return None
 
         inputs = []
         for clause in clauses:
@@ -239,28 +236,20 @@ class ExplanationService:
                 )
             )
 
-        def _dump_items(items):
-            res = []
-            for item in items:
-                if hasattr(item, "model_dump"):
-                    res.append(item.model_dump())
-                elif isinstance(item, dict):
-                    res.append(item)
-                else:
-                    res.append({"statement": str(item), "clause_id": "", "source_location": "", "verbatim_proof": ""})
-            return res
-
-        summary_output = self.explainer.generate_document_summary(inputs)
+        try:
+            summary_output = self.explainer.generate_document_summary(inputs)
+        except ExplanationError as exc:
+            raise ExplanationGenerationError(str(exc)) from exc
         return {
             "document_id": document_id,
             "original_filename": doc.original_filename,
             "title": summary_output.title,
             "document_type": summary_output.document_type,
             "executive_summary": summary_output.executive_summary,
-            "key_points": _dump_items(summary_output.key_points),
-            "important_dates_fees": _dump_items(summary_output.important_dates_fees),
-            "user_obligations": _dump_items(summary_output.user_obligations),
-            "user_rights": _dump_items(summary_output.user_rights),
+            "key_points": [item.model_dump() for item in summary_output.key_points],
+            "important_dates_fees": [item.model_dump() for item in summary_output.important_dates_fees],
+            "user_obligations": [item.model_dump() for item in summary_output.user_obligations],
+            "user_rights": [item.model_dump() for item in summary_output.user_rights],
             "total_clauses": len(clauses),
         }
 

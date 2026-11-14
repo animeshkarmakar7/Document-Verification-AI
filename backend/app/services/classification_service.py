@@ -2,11 +2,11 @@ import logging
 
 from app.config.settings import settings
 from app.models.classification import ClauseClassification
-from app.models.enums import ClauseCategory, DocumentStatus
+from app.models.enums import DocumentStatus
 from app.repositories.classification_repository import ClassificationRepository
 from app.repositories.clause_repository import ClauseRepository
 from app.repositories.document_repository import DocumentRepository
-from app.services.gemini_classifier import ClassificationResult, GeminiClassifier
+from app.services.gemini_classifier import ClassificationError, GeminiClassifier
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
@@ -66,9 +66,6 @@ class ClauseClassificationService:
                 "No clauses found for document segmentation."
             )
 
-        if existing and force:
-            self.classification_repository.delete_by_document_id(document_id)
-
         batch_size = settings.GEMINI_CLASSIFICATION_BATCH_SIZE
         clause_payloads = [
             {
@@ -87,15 +84,14 @@ class ClauseClassificationService:
             try:
                 results = self.classifier.classify_batch(batch)
             except Exception as e:
-                logger.warning(f"Classification batch failed, using fallback: {e}")
-                results = [
-                    ClassificationResult(
-                        clause_id=c["clause_id"],
-                        category=ClauseCategory.OTHER,
-                        raw_response={"fallback": True, "reason": str(e)},
-                    )
-                    for c in batch
-                ]
+                logger.warning(f"Classification batch failed: {e}")
+                raise ClassificationError(f"Classification batch failed: {e}") from e
+            expected_ids = {clause["clause_id"] for clause in batch}
+            returned_ids = {result.clause_id for result in results}
+            if returned_ids != expected_ids or len(results) != len(batch):
+                raise ClassificationError(
+                    f"Classification response clause IDs did not match request for batch starting at index {i}."
+                )
             all_results.extend(results)
 
         classifications = [
@@ -112,6 +108,8 @@ class ClauseClassificationService:
             for res in all_results
         ]
 
+        if existing and force:
+            self.classification_repository.delete_by_document_id(document_id)
         self.classification_repository.create_many(classifications)
         if document.status in {
             DocumentStatus.CLAUSES_SEGMENTED,

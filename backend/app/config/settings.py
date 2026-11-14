@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     PRESIGNED_UPLOAD_EXPIRY_SECONDS: int = 900
     API_BASE_URL: str = "http://localhost:8000"
 
-    MAX_UPLOAD_SIZE_MB: int = 50
+    MAX_UPLOAD_SIZE_MB: int = 10
     LOG_LEVEL: str = "INFO"
 
     GEMINI_API_KEY: str = ""

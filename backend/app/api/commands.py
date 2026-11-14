@@ -21,6 +21,7 @@ from app.services.classification_service import DocumentNotReadyForClassificatio
 from app.services.clause_service import DocumentNotReadyForSegmentationError
 from app.services.explanation_service import (
     DocumentNotFoundError as ExplanationDocumentNotFoundError,
+    ExplanationGenerationError,
     ExplanationServiceError,
     InvalidDocumentStatusError as ExplanationInvalidStatusError,
 )
@@ -33,6 +34,7 @@ from app.services.rag_service import (
 )
 from app.services.risk_service import (
     DocumentNotFoundError as RiskDocumentNotFoundError,
+    RiskEvaluationFailedError,
     InvalidDocumentStatusError as RiskInvalidStatusError,
     RiskServiceError,
 )
@@ -102,7 +104,26 @@ async def raw_upload_command(
     object_key: str,
     request: Request,
 ):
-    body = await request.body()
+    max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    content_length = request.headers.get("content-length")
+    if content_length and int(content_length) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File exceeds the maximum allowed size of {settings.MAX_UPLOAD_SIZE_MB} MB.",
+        )
+    chunks = []
+    total_size = 0
+    async for chunk in request.stream():
+        total_size += len(chunk)
+        if total_size > max_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File exceeds the maximum allowed size of {settings.MAX_UPLOAD_SIZE_MB} MB.",
+            )
+        chunks.append(chunk)
+    body = b"".join(chunks)
+    if not body:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded file is empty.")
     StorageService().save_raw_bytes(body, object_key)
     return {"status": "uploaded", "object_key": object_key, "bytes_written": len(body)}
 
@@ -229,6 +250,8 @@ def score_document_risk_command(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except RiskInvalidStatusError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    except RiskEvaluationFailedError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     except RiskServiceError as exc:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
 
@@ -251,6 +274,8 @@ def explain_document_command(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ExplanationInvalidStatusError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    except ExplanationGenerationError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     except ExplanationServiceError as exc:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
 

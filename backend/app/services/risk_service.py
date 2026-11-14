@@ -1,5 +1,3 @@
-import logging
-
 from app.models.classification import ClauseClassification
 from app.models.clause import Clause
 from app.models.document import Document
@@ -11,26 +9,13 @@ from app.repositories.document_repository import DocumentRepository
 from app.repositories.explanation_repository import ExplanationRepository
 from app.repositories.ocr_repository import OCRRepository
 from app.repositories.risk_repository import RiskRepository
-from app.services.risk_evaluator import GeminiRiskEvaluator, InputClauseToEvaluate
+from app.services.risk_evaluator import GeminiRiskEvaluator, InputClauseToEvaluate, RiskEvaluationError
 from sqlalchemy.orm import Session
-
-logger = logging.getLogger(__name__)
-
 
 def _val(x) -> str:
     if x is None:
         return "OTHER"
     return x.value if hasattr(x, "value") else str(x)
-
-
-def _clamp_score(val) -> float:
-    try:
-        f = float(val)
-        if f > 1.0:
-            f = f / 100.0 if f <= 100.0 else 1.0
-        return max(0.0, min(1.0, f))
-    except Exception:
-        return 0.5
 
 
 class RiskServiceError(Exception):
@@ -42,6 +27,10 @@ class DocumentNotFoundError(RiskServiceError):
 
 
 class InvalidDocumentStatusError(RiskServiceError):
+    pass
+
+
+class RiskEvaluationFailedError(RiskServiceError):
     pass
 
 
@@ -83,9 +72,6 @@ class RiskService:
         if existing_risks and not force:
             return existing_risks
 
-        if existing_risks and force:
-            self.risk_repo.delete_by_document(document_id)
-
         clauses = self.clause_repo.list_by_document(document_id)
         if not clauses:
             return []
@@ -107,7 +93,15 @@ class RiskService:
             )
             clause_obj_map[clause.clause_id] = clause
 
-        evaluated_items = self.evaluator.evaluate_batch(inputs)
+        try:
+            evaluated_items = self.evaluator.evaluate_batch(inputs)
+        except RiskEvaluationError as exc:
+            raise RiskEvaluationFailedError(str(exc)) from exc
+
+        expected_ids = set(clause_obj_map)
+        returned_ids = {item.clause_id for item in evaluated_items}
+        if returned_ids != expected_ids or len(evaluated_items) != len(inputs):
+            raise RiskEvaluationFailedError("Risk results did not cover every clause exactly once.")
 
         risk_entities = []
         for item in evaluated_items:
@@ -119,13 +113,15 @@ class RiskService:
                 clause_id=item.clause_id,
                 clause_pk=clause_obj.id,
                 risk_level=item.risk_level,
-                risk_score=_clamp_score(item.risk_score),
+                risk_score=item.risk_score,
                 risk_reason=item.risk_reason,
                 flag_type=item.flag_type,
                 suggested_mitigation=item.suggested_mitigation,
             )
             risk_entities.append(risk)
 
+        if existing_risks and force:
+            self.risk_repo.delete_by_document(document_id)
         saved_risks = self.risk_repo.create_many(risk_entities)
         if doc.status != DocumentStatus.EXPLAINED:
             doc.status = DocumentStatus.RISK_SCORED
@@ -139,17 +135,6 @@ class RiskService:
             raise DocumentNotFoundError(f"Document '{document_id}' not found")
 
         risks = self.risk_repo.list_by_document(document_id)
-        if not risks and doc.status in {
-            DocumentStatus.CLASSIFIED,
-            DocumentStatus.RISK_SCORED,
-            DocumentStatus.EXPLAINED,
-        }:
-            try:
-                risks = self.score_document_risk(document_id)
-            except Exception as e:
-                logger.warning(f"Auto risk scoring during dashboard fetch failed: {e}")
-                risks = []
-
         classifications = self.class_repo.list_by_document(document_id)
         class_map = {c.clause_pk: _val(c.category) for c in classifications}
 
@@ -201,7 +186,7 @@ class RiskService:
             high_penalty = (high_count / total_clauses) * 40
             overall_score = min(round((avg_risk * 60) + high_penalty), 100)
         else:
-            overall_score = 0
+            overall_score = None
 
         category_breakdown = {}
         for r in risks:
