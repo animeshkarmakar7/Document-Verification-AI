@@ -17,7 +17,6 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config.settings import settings
-from app.database.database import SessionLocal
 from app.repositories.clause_repository import ClauseRepository
 from app.services.vector_store_service import VectorStoreService
 from evaluation.metrics import evaluate_query, percentile, summarize
@@ -194,6 +193,8 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         if args.limit < 1:
             raise ValueError("--limit must be positive")
         records = records[: args.limit]
+
+    from app.database.database import SessionLocal
 
     judge_model = args.judge_model or settings.GROQ_MODEL
     ragas_metrics = {}

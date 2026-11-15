@@ -1,3 +1,4 @@
+import json
 import logging
 import math
 import re
@@ -38,6 +39,15 @@ class VerifiedSummaryItem(BaseModel):
 class DocumentSummaryOutput(BaseModel):
     title: str
     document_type: str
+    executive_summary: str
+    summary_warnings: list[str]
+    key_points: list[VerifiedSummaryItem]
+    important_dates_fees: list[VerifiedSummaryItem]
+    user_obligations: list[VerifiedSummaryItem]
+    user_rights: list[VerifiedSummaryItem]
+
+
+class DocumentSummaryBatchOutput(BaseModel):
     executive_summary: str
     key_points: list[VerifiedSummaryItem]
     important_dates_fees: list[VerifiedSummaryItem]
@@ -169,45 +179,95 @@ class LLMExplainer:
         if not self.client:
             raise ExplanationError("GROQ_API_KEY is required for document summaries.")
 
-        full_text = "\n\n".join(
-            f"[{c.clause_id} | Page {c.page_number or 'unknown'} | {c.category}]: {c.text}" for c in clauses
-        )
-        prompt = (
-            "You are a senior legal analyst synthesizing an Executive Document Summary Report for a user.\n"
-            "For full transparency and user verification, EVERY summary point must provide verifiable proof linking back to the exact text in the document.\n\n"
-            "Provide:\n"
-            "- title: Clear title of the contract/agreement\n"
-            "- document_type: e.g. Lease Agreement, Terms of Service, NDA, Employment Contract\n"
-            "- executive_summary: A 3-4 sentence high-level overview of the scope and main terms\n"
-            "- key_points: Array of items, each containing:\n"
-            "    * statement: Summary of the core provision\n"
-            "    * clause_id: Matching clause_id from input\n"
-            "    * source_location: The exact page reference supplied with the clause, or 'Page unknown' if no page is known\n"
-            "    * verbatim_proof: Exact verbatim sentence quoted directly from the input text as evidence\n"
-            "- important_dates_fees: Array of VerifiedSummaryItem for payment terms, fees, notice periods, or dates\n"
-            "- user_obligations: Array of VerifiedSummaryItem for what the user is required to do or pay\n"
-            "- user_rights: Array of VerifiedSummaryItem for what rights, remedies, or services the user receives\n\n"
-            f"Document Clauses:\n{full_text}"
-        )
-
         try:
-            result = self.router.generate_structured(
-                prompt=prompt,
-                schema=DocumentSummaryOutput,
-                temperature=0.2,
-            )
+            chunks = [clauses[index : index + 8] for index in range(0, len(clauses), 8)]
+            results = []
+            for chunk in chunks:
+                clause_payload = [
+                    {
+                        "clause_id": clause.clause_id,
+                        "page_number": clause.page_number,
+                        "category": clause.category,
+                        "text": clause.text,
+                    }
+                    for clause in chunk
+                ]
+                result = self.router.generate_structured(
+                    prompt=(
+                        "Summarize only the legal clauses in this batch for a non-lawyer. "
+                        "Give a useful overview of these clauses, then extract key points, dates and fees, "
+                        "user obligations, and user rights. Every item must identify its clause_id and "
+                        "use an exact contiguous quote from that clause as verbatim_proof. Do not invent "
+                        "terms or generic boilerplate. Set source_location to Page N only when the "
+                        "supplied page_number is known; otherwise use Page unknown. Never infer a page. "
+                        "Use empty arrays when no "
+                        "supported item exists. Return only the requested JSON schema.\n"
+                        f"Clauses: {json.dumps(clause_payload, ensure_ascii=False)}"
+                    ),
+                    schema=DocumentSummaryBatchOutput,
+                    temperature=0.0,
+                )
+                results.append(result)
+
             clauses_by_id = {clause.clause_id: clause for clause in clauses}
-            for field_name in ("key_points", "important_dates_fees", "user_obligations", "user_rights"):
-                for item in getattr(result, field_name):
-                    source_clause = clauses_by_id.get(item.clause_id)
-                    if source_clause is None:
-                        raise ExplanationError(f"Summary item references unknown clause '{item.clause_id}'.")
-                    if not item.verbatim_proof or item.verbatim_proof not in source_clause.text:
-                        raise ExplanationError(f"Summary evidence is not an exact quote from clause '{item.clause_id}'.")
-                    expected_location = f"Page {source_clause.page_number or 'unknown'}"
-                    if item.source_location != expected_location:
-                        raise ExplanationError(f"Summary item for clause '{item.clause_id}' has an invalid source location.")
-            return result
+            verified_items = {"key_points": [], "important_dates_fees": [], "user_obligations": [], "user_rights": []}
+            seen_proofs = set()
+            for field_name in verified_items:
+                for result in results:
+                    for item in getattr(result, field_name):
+                        source_clause = clauses_by_id.get(item.clause_id)
+                        if source_clause is None:
+                            raise ExplanationError(f"Summary item references unknown clause '{item.clause_id}'.")
+                        if not item.verbatim_proof or item.verbatim_proof not in source_clause.text:
+                            raise ExplanationError(f"Summary evidence is not an exact quote from clause '{item.clause_id}'.")
+                        expected_location = f"Page {source_clause.page_number}" if source_clause.page_number else "Page unknown"
+                        if item.source_location != expected_location:
+                            raise ExplanationError(f"Summary item for clause '{item.clause_id}' has an invalid source location.")
+                        proof_key = (item.clause_id, item.verbatim_proof.strip().casefold())
+                        if proof_key in seen_proofs:
+                            continue
+                        seen_proofs.add(proof_key)
+                        verified_items[field_name].append(item)
+
+            executive_summary = " ".join(result.executive_summary.strip() for result in results if result.executive_summary.strip())
+            if not executive_summary:
+                raise ExplanationError("The model returned no document overview.")
+            first_nonempty = next((clause.text.strip() for clause in clauses if clause.text.strip()), "")
+            title = "Legal document"
+            document_type = "Legal document"
+            header = re.search(r"(?im)^\s*(?:title|agreement|contract)\s*:\s*(.+?)\s*$", first_nonempty)
+            if header:
+                title = header.group(1)[:120]
+            normalized = first_nonempty.lower()
+            document_patterns = (
+                ("Residential Rent Agreement", ("house rent agreement", "rent agreement", "lease agreement", "residential lease", "tenancy agreement")),
+                ("Employment Agreement", ("employment agreement", "employment contract")),
+                ("Non-Disclosure Agreement", ("non-disclosure agreement", "confidentiality agreement")),
+                ("Service Agreement", ("service agreement", "services agreement")),
+                ("Loan Agreement", ("loan agreement", "promissory note")),
+                ("Agreement for Sale", ("agreement for sale", "sale agreement")),
+                ("Sale Deed", ("sale deed", "deed of sale")),
+                ("Terms of Service", ("terms of service", "terms and conditions")),
+            )
+            detected = next((name for name, terms in document_patterns if any(term in normalized for term in terms)), None)
+            summary_warnings = []
+            if detected:
+                document_type = detected
+                if title == "Legal document":
+                    title = detected
+            else:
+                summary_warnings.append("The document type could not be determined reliably from the extracted text.")
+            if any(not result.key_points for result in results):
+                summary_warnings.append("Some clause batches returned no verified key points; review the clause inventory directly.")
+            if sum(len(getattr(result, field)) for result in results for field in ("important_dates_fees", "user_obligations", "user_rights")) == 0:
+                summary_warnings.append("No dates, fees, obligations, or rights were verified in the extracted clauses.")
+            return DocumentSummaryOutput(
+                title=title,
+                document_type=document_type,
+                executive_summary=executive_summary,
+                summary_warnings=summary_warnings,
+                **verified_items,
+            )
         except Exception as e:
             logger.warning(f"LLM document summary generation failed: {e}")
             raise ExplanationError(f"LLM document summary generation failed: {e}") from e

@@ -101,7 +101,7 @@ def test_explain_document_success(mock_db):
     assert doc.status == DocumentStatus.EXPLAINED
 
 
-def test_explain_low_confidence_replaces_summary(mock_db):
+def test_explain_low_confidence_is_marked_unverified(mock_db):
     doc = Document(
         id="doc-2",
         original_filename="doc.pdf",
@@ -143,5 +143,5 @@ def test_explain_low_confidence_replaces_summary(mock_db):
 
     saved = service.explain_document("doc-2")
     assert len(saved) == 1
-    assert "consult" in saved[0].plain_summary.lower()
+    assert saved[0].plain_summary == "Unclear clause."
     assert saved[0].is_grounded is False

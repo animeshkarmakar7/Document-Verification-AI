@@ -106,6 +106,7 @@ class ClauseSegmenter:
                 document_id=document_id,
                 order_index=index,
                 paragraphs=group,
+                source_text=cleaned,
             )
             for index, group in enumerate(groups, start=1)
         ]
@@ -147,38 +148,33 @@ class ClauseSegmenter:
         offset = 0
 
         for chunk in _BLANK_LINE_SEP.split(text):
-            chunk_stripped = chunk.strip()
-
-            # Advance the running offset to find where this chunk sits in
-            # the original cleaned text.
             chunk_start = text.find(chunk, offset)
             if chunk_start == -1:
-                # Fallback: just keep advancing linearly.
                 chunk_start = offset
             chunk_end = chunk_start + len(chunk)
             offset = chunk_end
+            boundary_positions = [
+                match.start()
+                for match in re.finditer(r"(?m)^[^\n]+", chunk)
+                if match.start() > 0 and BOUNDARY_PATTERN.match(match.group().strip())
+            ]
+            piece_starts = [0, *boundary_positions]
+            piece_ends = [*boundary_positions, len(chunk)]
 
-            if not chunk_stripped:
-                continue
-
-            # Skip effectively-empty chunks (fewer than 3 non-whitespace chars).
-            if (
-                len(chunk_stripped.replace(" ", "").replace("\n", ""))
-                < _MIN_CONTENT_CHARS
-            ):
-                continue
-
-            # Compute tight start/end that exclude leading/trailing whitespace.
-            leading = len(chunk) - len(chunk.lstrip())
-            trailing = len(chunk.rstrip())
-
-            paragraphs.append(
-                Paragraph(
-                    text=chunk_stripped,
-                    start=chunk_start + leading,
-                    end=chunk_start + trailing,
+            for piece_start, piece_end in zip(piece_starts, piece_ends):
+                piece = chunk[piece_start:piece_end]
+                piece_stripped = piece.strip()
+                if len(piece_stripped.replace(" ", "").replace("\n", "")) < _MIN_CONTENT_CHARS:
+                    continue
+                leading = len(piece) - len(piece.lstrip())
+                trailing = len(piece.rstrip())
+                paragraphs.append(
+                    Paragraph(
+                        text=piece_stripped,
+                        start=chunk_start + piece_start + leading,
+                        end=chunk_start + piece_start + trailing,
+                    )
                 )
-            )
 
         return paragraphs
 
@@ -195,13 +191,12 @@ class ClauseSegmenter:
         document_id: str,
         order_index: int,
         paragraphs: list[Paragraph],
+        source_text: str,
     ) -> SegmentedClause:
 
         source_start = paragraphs[0].start
         source_end = paragraphs[-1].end
-        clause_text = "\n\n".join(
-            paragraph.text for paragraph in paragraphs
-        )
+        clause_text = source_text[source_start:source_end]
         first_line = paragraphs[0].text.splitlines()[0].strip()
         heading = self._heading(first_line)
 

@@ -12,6 +12,7 @@ class CitationSchema(BaseModel):
     source_span_start: int
     source_span_end: int
     quoted_text: str
+    page_number: int | None = None
 
 
 class ChatResponse(BaseModel):

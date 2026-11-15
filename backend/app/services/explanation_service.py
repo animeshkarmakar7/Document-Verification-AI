@@ -204,20 +204,26 @@ class ExplanationService:
         classifications = self.class_repo.list_by_document(document_id)
         class_map = {c.clause_pk: _val(c.category) for c in classifications}
 
-        # Resolve page offset boundaries from OCRResult layout if available
         ocr_res = self.ocr_repo.get_by_document_id(document_id)
         page_offsets: list[tuple[int, int, int]] = []  # (start_char, end_char, page_num)
         if ocr_res and ocr_res.layout and "pages" in ocr_res.layout:
-            curr_pos = 0
-            for p in ocr_res.layout["pages"]:
-                p_num = p.get("page_number", 1)
-                p_text_len = len(p.get("text", ""))
-                page_offsets.append((curr_pos, curr_pos + p_text_len, p_num))
-                curr_pos += p_text_len + 2  # account for "\n\n" separator
+            stored_offsets = ocr_res.layout.get("page_offsets", [])
+            if stored_offsets:
+                page_offsets = [
+                    (int(page["source_start"]), int(page["source_end"]), int(page["page_number"]))
+                    for page in stored_offsets
+                ]
+            else:
+                curr_pos = 0
+                for page in ocr_res.layout["pages"]:
+                    page_number = page.get("page_number", 1)
+                    page_text_length = len(page.get("text", ""))
+                    page_offsets.append((curr_pos, curr_pos + page_text_length, page_number))
+                    curr_pos += page_text_length + 2
 
         def _get_page_num(start: int) -> int | None:
             for p_start, p_end, p_num in page_offsets:
-                if p_start <= start <= p_end:
+                if p_start <= start < p_end:
                     return p_num
             return None
 
@@ -246,6 +252,7 @@ class ExplanationService:
             "title": summary_output.title,
             "document_type": summary_output.document_type,
             "executive_summary": summary_output.executive_summary,
+            "summary_warnings": summary_output.summary_warnings,
             "key_points": [item.model_dump() for item in summary_output.key_points],
             "important_dates_fees": [item.model_dump() for item in summary_output.important_dates_fees],
             "user_obligations": [item.model_dump() for item in summary_output.user_obligations],

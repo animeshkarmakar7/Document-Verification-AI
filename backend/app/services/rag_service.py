@@ -7,6 +7,7 @@ from app.models.clause import Clause
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.clause_repository import ClauseRepository
 from app.repositories.document_repository import DocumentRepository
+from app.repositories.ocr_repository import OCRRepository
 from app.services.vector_store_service import VectorStoreService, VectorSearchResult
 from app.services.llm_router import LLMRouter
 from sqlalchemy.orm import Session
@@ -26,6 +27,7 @@ class GroundedCitation(BaseModel):
     source_span_start: int
     source_span_end: int
     quoted_text: str
+    page_number: int | None = None
 
 
 class GroundedAnswerBatch(BaseModel):
@@ -59,6 +61,7 @@ class RAGService:
         self.doc_repo = DocumentRepository(db)
         self.clause_repo = ClauseRepository(db)
         self.chat_repo = ChatRepository(db)
+        self.ocr_repo = OCRRepository(db)
         self.vector_store = vector_store or VectorStoreService()
         self.api_key = api_key if api_key is not None else settings.GROQ_API_KEY
         self.model_name = model_name or settings.GROQ_MODEL
@@ -151,10 +154,10 @@ class RAGService:
             )
             generation_mode = "no_retrieved_context"
         else:
-            answer_data = self._generate_grounded_answer(query, search_results)
+            answer_data = self._generate_grounded_answer(query, search_results, document_id)
             generation_mode = "groq"
 
-        citations_json = [citation.model_dump() for citation in answer_data.citations]
+        citations_json = [citation.model_dump(exclude_none=True) for citation in answer_data.citations]
         assistant_msg = None
         if persist_messages:
             assistant_msg = ChatMessage(
@@ -194,7 +197,7 @@ class RAGService:
         return self.chat_repo.list_by_document(document_id)
 
     def _generate_grounded_answer(
-        self, query: str, search_results: list[VectorSearchResult]
+        self, query: str, search_results: list[VectorSearchResult], document_id: str
     ) -> GroundedAnswerBatch:
         context_parts = []
         for result in search_results:
@@ -231,7 +234,11 @@ class RAGService:
         answer = GroundedAnswerBatch(
             answer=generated.answer,
             confidence=generated.confidence,
-            citations=self._ground_citations(generated.citations, search_results),
+            citations=self._ground_citations(
+                generated.citations,
+                search_results,
+                self._page_offsets_for_document(document_id),
+            ),
         )
         self._validate_citations(answer, search_results)
         return answer
@@ -274,6 +281,7 @@ class RAGService:
     def _ground_citations(
         generated_citations: list[GeneratedCitation],
         search_results: list[VectorSearchResult],
+        page_offsets: list[tuple[int, int, int]] | None = None,
     ) -> list[GroundedCitation]:
         grounded_citations = []
         seen_spans = set()
@@ -324,10 +332,40 @@ class RAGService:
                     source_span_start=source_start,
                     source_span_end=source_end,
                     quoted_text=canonical_quote,
+                    page_number=RAGService._page_for_offset(source_start, page_offsets or []),
                 )
             )
 
         return grounded_citations
+
+    @staticmethod
+    def _page_for_offset(
+        source_offset: int,
+        page_offsets: list[tuple[int, int, int]],
+    ) -> int | None:
+        for start, end, page_number in page_offsets:
+            if start <= source_offset < end:
+                return page_number
+        return None
+
+    def _page_offsets_for_document(self, document_id: str) -> list[tuple[int, int, int]]:
+        ocr_result = self.ocr_repo.get_by_document_id(document_id)
+        layout = getattr(ocr_result, "layout", None)
+        if not isinstance(layout, dict):
+            return []
+        offsets = layout.get("page_offsets", [])
+        if offsets:
+            return [
+                (int(page["source_start"]), int(page["source_end"]), int(page["page_number"]))
+                for page in offsets
+            ]
+        cursor = 0
+        pages = []
+        for page in layout.get("pages", []):
+            page_text = page.get("text", "")
+            pages.append((cursor, cursor + len(page_text), int(page.get("page_number", 1))))
+            cursor += len(page_text) + 2
+        return pages
 
     @staticmethod
     def _validate_citations(

@@ -70,7 +70,9 @@ class LocalOCRExtractor:
                 if not page["text"].strip():
                     page["text"] = scanned_by_page.get(page["page_number"], "")
 
-        text = "\n\n".join(page["text"] for page in pages).strip()
+        joined_text = "\n\n".join(page["text"] for page in pages)
+        leading_trim = len(joined_text) - len(joined_text.lstrip())
+        text = joined_text.strip()
 
         if not text:
             raise OCRExtractionError(
@@ -78,11 +80,25 @@ class LocalOCRExtractor:
                 "that needs image-based Document OCR."
             )
 
+        page_offsets = []
+        offset = -leading_trim
+        for page in pages:
+            page_text = page["text"]
+            page_offsets.append(
+                {
+                    "page_number": page["page_number"],
+                    "source_start": max(offset, 0),
+                    "source_end": max(offset + len(page_text), 0),
+                }
+            )
+            offset += len(page_text) + 2
+
         return OCRExtraction(
             text=text,
             page_count=len(pages),
             layout={
                 "pages": pages,
+                "page_offsets": page_offsets,
             },
         )
 

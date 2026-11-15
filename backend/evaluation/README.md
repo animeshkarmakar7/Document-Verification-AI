@@ -243,6 +243,20 @@ Set `GROQ_API_KEY`, `GROQ_MODEL`, and the retrieval settings in `backend/.env`. 
 
 Record the dataset version, embedding model, query instruction, cross-encoder model, Groq model, RAGAS version, environment, and evaluator arguments with each experiment. Warm models before benchmarking latency. Repeat runs under the target deployment environment and inspect the per-query CSV; aggregate metrics alone can hide failures on dates, amounts, negations, exceptions, and multi-clause questions.
 
+## Production evaluation protocol
+
+The checked-in `retrieval_gold.jsonl` is a smoke-test dataset: its 30 query records all use the `test` split and cover only two sample documents. It is not sufficient for model selection, production release gates, or claims about legal-document accuracy. Add manually verified examples from many real document families, and split by document or template family so paraphrases of the same clause do not appear across tuning and held-out sets.
+
+Evaluate the pipeline in separate stages before relying on an end-to-end score:
+
+1. **PDF extraction and OCR:** compare extracted text with manually corrected page text using character/word error rates; report page coverage, table-cell accuracy, and multi-page table row continuity separately.
+2. **Clause segmentation and chunking:** label expected clause boundaries and compare boundary precision/recall/F1; measure source-text coverage, overlaps/gaps, and exact mapping of each chunk to the PDF text span.
+3. **Retrieval:** label relevant clauses and, where needed, relevant chunks. Compare Dense, BM25, RRF, and RRF plus cross-encoder using Recall@K, MRR, nDCG, and Context Precision/Recall. Inspect the stage-level candidate IDs and ranks in the trace when a query fails.
+4. **Answering and evidence:** measure reference answer correctness, faithfulness, citation precision/recall, exact quote and span accuracy, and answerable/unanswerable abstention precision/recall. Audit failures manually against the original page, especially amounts, dates, exceptions, negation, and tables.
+5. **Frontend verification:** check that displayed clause IDs, page numbers, and exact quotes match the answer payload and source spans; exercise long and multi-page documents as well as missing-page metadata.
+
+Use RAGAS as one set of judge-based signals, not proof that hallucination is impossible. It offers complementary measures such as context precision/recall and faithfulness, but production gates should combine those with deterministic retrieval/citation checks and human review of a representative sample. The current runner uses the configured Llama model as both answer generator and RAGAS judge; for release evaluation, use a separately selected judge and human-adjudicated cases to reduce same-model bias. Report the held-out sample size, metric coverage, errors, and confidence intervals alongside means, and derive acceptance thresholds from reviewed legal-domain data rather than adopting universal cutoffs. [RAGAS metric guide](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/), [RAGAS test-set evaluation guide](https://docs.ragas.io/en/v0.1.21/getstarted/evaluation.html).
+
 ## Committed benchmark snapshot (3-query smoke test)
 
 The committed report at `artifacts/retrieval-ragas-evaluation/retrieval_ragas_summary.json` records a historical smoke test over **3 queries from 1 sample document**, with `top_k=5`, `BAAI/bge-large-en-v1.5` embeddings (1024 dimensions), and `gemini-3.5-flash-lite` as the judge. This artifact predates the Groq setup and is not a Groq evaluation result.

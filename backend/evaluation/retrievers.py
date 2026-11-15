@@ -1,3 +1,4 @@
+from app.config.settings import settings
 from app.services.vector_store_service import VectorSearchResult, VectorStoreService
 
 

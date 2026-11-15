@@ -5,6 +5,7 @@ import pytest
 from app.models.clause import Clause
 from app.services import rag_service as rag_service_module
 from app.services.rag_service import GeneratedCitation, RAGService
+from app.services.llm_router import LLMUnavailableError
 from app.services.vector_store_service import VectorSearchResult
 
 
@@ -244,7 +245,7 @@ def test_rag_service_propagates_groq_errors_without_fallback(mock_db):
         ],
     )
 
-    with pytest.raises(RuntimeError, match="Groq generation failed"):
+    with pytest.raises(LLMUnavailableError, match="Groq structured generation failed"):
         service.chat(
             "doc-1",
             "How much is the deposit?",

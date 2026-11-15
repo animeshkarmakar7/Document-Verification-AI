@@ -16,7 +16,6 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config.settings import settings
-from app.database.database import SessionLocal
 from app.repositories.clause_repository import ClauseRepository
 from app.services.rag_service import RAGService
 from app.services.vector_store_service import VectorStoreService
@@ -235,10 +234,11 @@ async def run_evaluation(args):
             "Set it in backend/.env or the environment."
         )
 
+    from app.database.database import SessionLocal
+
     try:
         from openai import AsyncOpenAI
-        from langchain_community.embeddings import HuggingFaceEmbeddings
-        from ragas.embeddings import LangchainEmbeddingsWrapper
+        from ragas.embeddings import HuggingFaceEmbeddings
         from ragas.llms import llm_factory
         from ragas.metrics.collections import (
             AnswerCorrectness,
@@ -271,9 +271,7 @@ async def run_evaluation(args):
         client=openai_compatible_client,
         temperature=0.0,
     )
-    judge_embeddings = LangchainEmbeddingsWrapper(
-        HuggingFaceEmbeddings(model_name=embedding_model)
-    )
+    judge_embeddings = HuggingFaceEmbeddings(model=embedding_model)
 
     metrics = {
         "context_precision": ContextPrecision(llm=judge_llm),

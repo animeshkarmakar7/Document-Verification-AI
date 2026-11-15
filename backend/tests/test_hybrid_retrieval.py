@@ -97,6 +97,7 @@ def test_blank_query_is_rejected_by_hybrid_search():
 
 def test_hybrid_pipeline_requests_twenty_candidates_and_reranks_to_five():
     service = object.__new__(VectorStoreService)
+    service.model_name = settings.EMBEDDING_MODEL
     dense_result = VectorSearchResult(
         clause_id="doc-1-clause-0001",
         chunk_id="chunk-1",

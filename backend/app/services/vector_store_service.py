@@ -7,6 +7,7 @@ from hashlib import sha256
 from functools import lru_cache
 from math import log
 from typing import Any
+from collections import defaultdict
 
 from app.config.settings import settings
 from app.models.clause import Clause
@@ -303,12 +304,14 @@ class VectorStoreService:
 
         raw_chunks = self._structure_aware_split_with_offsets(text)
         chunks = []
+        duplicate_occurrences = defaultdict(int)
 
         for idx, (chunk_text, chunk_start, chunk_end) in enumerate(raw_chunks, start=1):
             abs_start = int(clause.source_start) + chunk_start
             abs_end = int(clause.source_start) + chunk_end
             chunk_hash = self._chunk_hash(chunk_text)
-            chunk_id = f"{clause.clause_id}-chunk-{idx:03d}-{chunk_hash[:12]}"
+            duplicate_occurrences[chunk_hash] += 1
+            chunk_id = f"{clause.clause_id}-{chunk_hash[:20]}-{duplicate_occurrences[chunk_hash]}"
             created_at = datetime.now(UTC).isoformat()
             meta = {
                 "document_id": clause.document_id,
@@ -324,7 +327,6 @@ class VectorStoreService:
                 "chunk_index": idx,
                 "chunk_id": chunk_id,
                 "chunk_hash": chunk_hash,
-                "created_at": created_at,
             }
             chunks.append(
                 DocumentChunk(
@@ -430,9 +432,11 @@ class VectorStoreService:
 
     def _looks_like_section_boundary(self, paragraph: str) -> bool:
         first_line = paragraph.splitlines()[0].strip()
+        if first_line.isupper() and len(first_line.split()) <= 15:
+            return True
         return bool(
             re.match(
-                r"^((section|clause|article|part)\s+[\w.]+|[A-Z][A-Z\s]{3,80}|"
+                r"^((section|clause|article|part)\s+[\w.]+|"
                 r"\d+(\.\d+)*[\.)]\s+|\([a-zA-Z0-9]+\)\s+)",
                 first_line,
                 re.IGNORECASE,
@@ -440,8 +444,7 @@ class VectorStoreService:
         )
 
     def _chunk_hash(self, chunk_text: str) -> str:
-        normalized = re.sub(r"\s+", " ", chunk_text).strip().lower()
-        return sha256(normalized.encode("utf-8")).hexdigest()
+        return sha256(chunk_text.encode("utf-8")).hexdigest()
 
     def index_document_clauses(
         self,
@@ -460,60 +463,92 @@ class VectorStoreService:
             for chunk in self.chunk_clause(clause)
         ]
         if not all_chunks:
-            return 0
-
-        if force:
-            chunks_to_index = all_chunks
-        else:
-            chunk_ids = [chunk.chunk_id for chunk in all_chunks]
-            existing_chunk_ids = set()
-            for offset in range(0, len(chunk_ids), 500):
-                existing = self.collection.get(
-                    ids=chunk_ids[offset : offset + 500],
-                    include=["metadatas"],
-                )
-                existing_chunk_ids.update(existing.get("ids", []))
-            chunks_to_index = [
-                chunk
-                for chunk in all_chunks
-                if chunk.chunk_id not in existing_chunk_ids
-            ]
-
-        if not chunks_to_index:
-            return 0
-
-        encoder = self._get_encoder()
-        ids = [chunk.chunk_id for chunk in chunks_to_index]
-        texts = [chunk.text for chunk in chunks_to_index]
-        metadatas = [chunk.metadata for chunk in chunks_to_index]
-        embeddings = encoder.encode(texts, show_progress_bar=False).tolist()
-
-        if len(embeddings) != len(texts):
-            raise RuntimeError("Embedding model returned an unexpected number of vectors.")
-
-        expected_dimension = encoder.get_embedding_dimension()
-        if expected_dimension is not None and any(
-            len(embedding) != expected_dimension for embedding in embeddings
-        ):
-            raise RuntimeError("Embedding model returned an unexpected vector dimension.")
-
-        try:
-            self.collection.upsert(
-                ids=ids,
-                documents=texts,
-                embeddings=embeddings,
-                metadatas=metadatas,
+            stale_records = self.collection.get(
+                where={"document_id": document_id},
+                include=["metadatas"],
             )
-        except Exception as exc:
-            raise RuntimeError(
-                f"Failed to index document '{document_id}' into ChromaDB."
-            ) from exc
+            stale_ids = stale_records.get("ids", [])
+            for offset in range(0, len(stale_ids), 500):
+                self.collection.delete(ids=stale_ids[offset : offset + 500])
+            return 0
 
-        logger.info(
-            "Indexed %s chunks for document %s into ChromaDB.",
-            len(chunks_to_index),
-            document_id,
+        chunk_ids = [chunk.chunk_id for chunk in all_chunks]
+        expected_ids = set(chunk_ids)
+        existing_chunk_ids = set()
+        existing_metadata = {}
+        for offset in range(0, len(chunk_ids), 500):
+            existing = self.collection.get(
+                ids=chunk_ids[offset : offset + 500],
+                include=["metadatas"],
+            )
+            existing_chunk_ids.update(existing.get("ids", []))
+            existing_metadata.update(
+                zip(existing.get("ids", []), existing.get("metadatas", []))
+            )
+        chunks_to_index = [
+            chunk for chunk in all_chunks if chunk.chunk_id not in existing_chunk_ids
+        ]
+        metadata_updates = [
+            chunk
+            for chunk in all_chunks
+            if chunk.chunk_id in existing_chunk_ids
+            and existing_metadata.get(chunk.chunk_id) != chunk.metadata
+        ]
+
+        for offset in range(0, len(metadata_updates), 500):
+            batch = metadata_updates[offset : offset + 500]
+            self.collection.update(
+                ids=[chunk.chunk_id for chunk in batch],
+                metadatas=[chunk.metadata for chunk in batch],
+            )
+
+        if chunks_to_index:
+            encoder = self._get_encoder()
+            ids = [chunk.chunk_id for chunk in chunks_to_index]
+            texts = [chunk.text for chunk in chunks_to_index]
+            metadatas = [chunk.metadata for chunk in chunks_to_index]
+            encoded_embeddings = encoder.encode(texts, show_progress_bar=False)
+            embeddings = encoded_embeddings.tolist() if hasattr(encoded_embeddings, "tolist") else list(encoded_embeddings)
+
+            if len(embeddings) != len(texts):
+                raise RuntimeError("Embedding model returned an unexpected number of vectors.")
+
+            expected_dimension = encoder.get_embedding_dimension()
+            if expected_dimension is not None and any(
+                len(embedding) != expected_dimension for embedding in embeddings
+            ):
+                raise RuntimeError("Embedding model returned an unexpected vector dimension.")
+
+            try:
+                self.collection.upsert(
+                    ids=ids,
+                    documents=texts,
+                    embeddings=embeddings,
+                    metadatas=metadatas,
+                )
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Failed to index document '{document_id}' into ChromaDB."
+                ) from exc
+
+        existing_for_document = self.collection.get(
+            where={"document_id": document_id},
+            include=["metadatas"],
         )
+        stale_ids = [
+            chunk_id
+            for chunk_id in existing_for_document.get("ids", [])
+            if chunk_id not in expected_ids
+        ]
+        for offset in range(0, len(stale_ids), 500):
+            self.collection.delete(ids=stale_ids[offset : offset + 500])
+
+        if chunks_to_index:
+            logger.info(
+                "Indexed %s chunks for document %s into ChromaDB.",
+                len(chunks_to_index),
+                document_id,
+            )
         return len(chunks_to_index)
 
     def index_extracted_chunks(self, chunks: list[Any]) -> int:
@@ -552,7 +587,8 @@ class VectorStoreService:
         ids = [chunk.chunk_id for chunk in new_chunks]
         texts = [chunk.text for chunk in new_chunks]
         metadatas = [chunk.metadata for chunk in new_chunks]
-        embeddings = encoder.encode(texts, show_progress_bar=False).tolist()
+        encoded_embeddings = encoder.encode(texts, show_progress_bar=False)
+        embeddings = encoded_embeddings.tolist() if hasattr(encoded_embeddings, "tolist") else list(encoded_embeddings)
 
         if len(embeddings) != len(texts):
             raise RuntimeError("Embedding model returned an unexpected number of vectors.")
@@ -590,7 +626,7 @@ class VectorStoreService:
             raise RuntimeError(f"Could not load embedding model '{self.model_name}'.")
 
         query_instruction = settings.EMBEDDING_QUERY_INSTRUCTION.strip()
-        query_text = f"{query_instruction} {query}" if query_instruction else query
+        query_text = (f"{query_instruction} {query}" if query_instruction else query).strip()
         query_embeddings = encoder.encode([query_text], show_progress_bar=False).tolist()
         if len(query_embeddings) != 1:
             raise RuntimeError("Embedding model returned an invalid query embedding.")
@@ -610,11 +646,12 @@ class VectorStoreService:
         documents = (response.get("documents") or [[]])[0]
         metadatas = (response.get("metadatas") or [[]])[0]
         distances = (response.get("distances") or [[]])[0]
-        if not (len(documents) == len(metadatas) == len(distances)):
+        result_ids = (response.get("ids") or [[]])[0]
+        if not (len(documents) == len(metadatas) == len(distances) == len(result_ids)):
             raise RuntimeError("ChromaDB returned inconsistent dense retrieval arrays.")
 
         results = []
-        for document, metadata, distance in zip(documents, metadatas, distances):
+        for result_id, document, metadata, distance in zip(result_ids, documents, metadatas, distances):
             if not metadata:
                 raise RuntimeError("A dense retrieval result is missing metadata.")
             if str(metadata.get("document_id", "")) != str(document_id):
@@ -623,6 +660,8 @@ class VectorStoreService:
             clause_id = metadata.get("clause_id")
             if not chunk_id or not clause_id:
                 raise RuntimeError("Dense retrieval metadata must include chunk_id and clause_id.")
+            if str(result_id) != str(chunk_id):
+                raise RuntimeError("Dense retrieval record ID does not match its chunk metadata.")
             similarity = 1.0 - float(distance)
             results.append(
                 VectorSearchResult(
@@ -717,6 +756,32 @@ class VectorStoreService:
             "dense_candidate_count": len(dense_results),
             "sparse_candidate_count": len(sparse_results),
             "fused_candidate_count": len(fused_results),
+            "dense_candidates": [
+                {"chunk_id": item.chunk_id, "clause_id": item.clause_id, "score": item.score}
+                for item in dense_results
+            ],
+            "sparse_candidates": [
+                {"chunk_id": item.chunk_id, "clause_id": item.clause_id, "score": item.score}
+                for item in sparse_results
+            ],
+            "fused_candidates": [
+                {
+                    "chunk_id": item.chunk_id,
+                    "clause_id": item.clause_id,
+                    "rrf_score": item.rrf_score,
+                    "dense_rank": item.dense_rank,
+                    "sparse_rank": item.sparse_rank,
+                }
+                for item in fused_results
+            ],
+            "final_candidates": [
+                {
+                    "chunk_id": item.chunk_id,
+                    "clause_id": item.clause_id,
+                    "rerank_score": item.rerank_score,
+                }
+                for item in final_results
+            ],
             "candidate_k": candidate_k,
             "final_k": top_k,
             "reranker_applied": apply_reranker,

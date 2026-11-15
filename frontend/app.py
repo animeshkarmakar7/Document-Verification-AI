@@ -560,6 +560,9 @@ with tab_summary:
     try:
         doc_summary = get(f"queries/documents/{doc_id}/summary")
 
+        for warning in doc_summary.get("summary_warnings", []):
+            st.warning(warning)
+
         st.markdown(f"""
         <div class='summary-card'>
             <div class='summary-title'>{html.escape(doc_summary.get('title', 'Contract Summary'))}</div>
@@ -583,15 +586,9 @@ with tab_summary:
                     loc = item.get("source_location", "")
                     proof = item.get("verbatim_proof", "")
 
-                    # Clean loc display: format as Page X, never raw spans/UUIDs
-                    if "Page" not in loc and "page" not in loc:
-                        loc_clean = "Page 1"
-                    else:
-                        loc_clean = loc
-
                     st.markdown(f"• **{html.escape(stmt)}**")
                     if proof:
-                        ref_title = f"📄 Verify in PDF — {loc_clean}"
+                        ref_title = f"📄 Verify in PDF — {loc or 'Page unknown'}"
                         with st.expander(ref_title, expanded=False):
                             st.markdown(
                                 f"<div class='verbatim-text'><strong>{T['exact_quote']}</strong><br><i>\"{html.escape(proof)}\"</i></div>",
@@ -686,6 +683,8 @@ with tab_summary:
                         st.markdown(f"<div class='verbatim-text'>{html.escape(raw_text)}</div>", unsafe_allow_html=True)
                         if summary:
                             st.info(f"**Plain-English Summary:** {summary}")
+                            if not expl.get("is_grounded", False) or float(expl.get("confidence") or 0) < 0.65:
+                                st.warning("This explanation could not be verified with sufficient confidence. Check the clause text above.")
                         st.caption("---")
 
     except Exception as e:
@@ -855,9 +854,14 @@ with tab_chat:
                 for cit in citations:
                     if isinstance(cit, dict):
                         q_txt = cit.get("quoted_text", "")
+                        source_ref = cit.get("clause_id", "Source location unavailable")
+                        if cit.get("page_number") is not None:
+                            source_ref += f" · Page {cit['page_number']}"
+                        else:
+                            source_ref += f" · Text offset {cit.get('source_span_start', 'unknown')}"
                         st.markdown(
                             f"<div class='citation-card'>"
-                            f"📄 <strong>Verified Contract Provision</strong><br>"
+                            f"📄 <strong>{html.escape(source_ref)}</strong><br>"
                             f"<i>\"{html.escape(q_txt[:250])}{'...' if len(q_txt) > 250 else ''}\"</i>"
                             f"</div>",
                             unsafe_allow_html=True,
@@ -905,9 +909,14 @@ with tab_chat:
                         st.markdown(f"**{T['cited_provisions']}**")
                         for cit in citations:
                             q_txt = cit.get("quoted_text", "")
+                            source_ref = cit.get("clause_id", "Source location unavailable")
+                            if cit.get("page_number") is not None:
+                                source_ref += f" · Page {cit['page_number']}"
+                            else:
+                                source_ref += f" · Text offset {cit.get('source_span_start', 'unknown')}"
                             st.markdown(
                                 f"<div class='citation-card'>"
-                                f"📄 <strong>Verified Contract Provision</strong><br>"
+                                f"📄 <strong>{html.escape(source_ref)}</strong><br>"
                                 f"<i>\"{html.escape(q_txt[:250])}{'...' if len(q_txt) > 250 else ''}\"</i>"
                                 f"</div>",
                                 unsafe_allow_html=True,
