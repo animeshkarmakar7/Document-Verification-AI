@@ -13,7 +13,8 @@ RUN pip install --no-cache-dir "poetry==$POETRY_VERSION"
 COPY pyproject.toml poetry.lock ./
 
 RUN poetry config virtualenvs.create false \
-    && poetry install --only main --no-interaction --no-ansi --no-root
+    && poetry install --only main --no-interaction --no-ansi --no-root \
+    && rm -rf /root/.cache/pypoetry
 
 COPY backend ./backend
 

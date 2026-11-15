@@ -46,6 +46,30 @@ def test_score_document_risk_invalid_status(mock_db):
         service.score_document_risk("doc-123")
 
 
+def test_score_document_risk_repairs_status_when_reusing_existing_results(mock_db):
+    doc = Document(
+        id="doc-123",
+        original_filename="doc.pdf",
+        stored_filename="stored.pdf",
+        mime_type="application/pdf",
+        extension="pdf",
+        storage_uri="/tmp/doc.pdf",
+        object_key="doc-123.pdf",
+        file_size=1024,
+        sha256="dummyhash1234567890",
+        status=DocumentStatus.FAILED,
+    )
+    existing_risk = MagicMock()
+    service = RiskService(db=mock_db)
+    service.doc_repo.get_by_id = MagicMock(return_value=doc)
+    service.risk_repo.list_by_document = MagicMock(return_value=[existing_risk])
+
+    results = service.score_document_risk("doc-123")
+
+    assert results == [existing_risk]
+    assert doc.status == DocumentStatus.RISK_SCORED
+
+
 def test_score_document_risk_success(mock_db):
     doc = Document(
         id="doc-123",

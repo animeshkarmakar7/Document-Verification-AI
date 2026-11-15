@@ -47,6 +47,13 @@ class ClauseClassificationService:
         existing = self.classification_repository.list_by_document_id(document_id)
 
         if existing and not force:
+            if document.status not in {
+                DocumentStatus.CLASSIFIED,
+                DocumentStatus.RISK_SCORED,
+                DocumentStatus.EXPLAINED,
+            }:
+                document.status = DocumentStatus.CLASSIFIED
+                self.db.commit()
             return existing
 
         if document.status not in {

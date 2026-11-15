@@ -122,6 +122,22 @@ def test_process_document_stores_ocr_result():
     assert FakeDocumentRepository.document.status == DocumentStatus.OCR_COMPLETE
 
 
+def test_process_document_repairs_status_when_reusing_existing_result():
+    FakeDocumentRepository.document.status = DocumentStatus.FAILED
+    FakeOCRRepository.result = OCRResult(
+        document_id="document-1",
+        provider="local-text-extractor",
+        text="Previously extracted text",
+        page_count=1,
+        layout={"pages": []},
+    )
+
+    result = OCRService(FakeDb()).process_document("document-1")
+
+    assert result.text == "Previously extracted text"
+    assert FakeDocumentRepository.document.status == DocumentStatus.OCR_COMPLETE
+
+
 def test_process_document_marks_failed_when_extraction_fails():
     service = OCRService(FakeDb())
     service.extractor = FailingExtractor()

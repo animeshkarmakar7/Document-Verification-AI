@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.1-8b-instant"
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
     LLM_CLASSIFICATION_BATCH_SIZE: int = 10
 
     EMBEDDING_MODEL: str = "BAAI/bge-large-en-v1.5"

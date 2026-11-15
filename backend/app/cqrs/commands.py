@@ -58,10 +58,14 @@ class DocumentCommandHandler:
 
     async def upload_via_api(self, file: UploadFile) -> Document:
         document = await UploadService(self.db).upload(file)
-        self.enqueue_ingestion(
-            document=document,
-            processing_pool=self._default_processing_pool(document.extension),
-        )
+        if document.status in {DocumentStatus.UPLOADED, DocumentStatus.FAILED}:
+            document.status = DocumentStatus.QUEUED
+            document.error_message = None
+            self.db.commit()
+            self.enqueue_ingestion(
+                document=document,
+                processing_pool=self._default_processing_pool(document.extension),
+            )
         return document
 
     def _default_processing_pool(self, extension: str) -> str:
@@ -76,14 +80,21 @@ class DocumentCommandHandler:
         if existing_job is not None and existing_job.status in {"queued", "sharded", "processing"}:
             return existing_job
 
-        job = self.ingestion_repo.create_job(
-            IngestionJob(
-                document_id=document.id,
-                object_key=document.object_key,
-                status="queued",
-                processing_pool=processing_pool,
+        if existing_job is None:
+            job = self.ingestion_repo.create_job(
+                IngestionJob(
+                    document_id=document.id,
+                    object_key=document.object_key,
+                    status="queued",
+                    processing_pool=processing_pool,
+                )
             )
-        )
+        else:
+            job = existing_job
+            job.status = "queued"
+            job.processing_pool = processing_pool
+            job.completed_shards = 0
+            job.failed_shards = 0
         payload = IngestionJobPayload(
             document_id=document.id,
             object_key=document.object_key,

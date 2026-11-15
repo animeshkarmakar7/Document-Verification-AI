@@ -186,10 +186,12 @@ def test_segment_document_returns_existing_clauses_without_force():
         source_end=13,
     )
     FakeClauseRepository.clauses = [existing]
+    FakeDocumentRepository.document.status = DocumentStatus.FAILED
 
     clauses = _make_service().segment_document("document-1")
 
     assert clauses == [existing]
+    assert FakeDocumentRepository.document.status == DocumentStatus.CLAUSES_SEGMENTED
 
 
 def test_segment_document_force_rebuilds_clauses():

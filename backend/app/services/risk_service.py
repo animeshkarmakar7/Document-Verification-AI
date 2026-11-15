@@ -58,6 +58,16 @@ class RiskService:
         if not doc:
             raise DocumentNotFoundError(f"Document '{document_id}' not found")
 
+        existing_risks = self.risk_repo.list_by_document(document_id)
+        if existing_risks and not force:
+            if doc.status not in {
+                DocumentStatus.RISK_SCORED,
+                DocumentStatus.EXPLAINED,
+            }:
+                doc.status = DocumentStatus.RISK_SCORED
+                self.db.commit()
+            return existing_risks
+
         valid_statuses = {
             DocumentStatus.CLASSIFIED,
             DocumentStatus.RISK_SCORED,
@@ -67,10 +77,6 @@ class RiskService:
             raise InvalidDocumentStatusError(
                 f"Document '{document_id}' status is '{doc.status.value}'. Must be CLASSIFIED, RISK_SCORED, or EXPLAINED."
             )
-
-        existing_risks = self.risk_repo.list_by_document(document_id)
-        if existing_risks and not force:
-            return existing_risks
 
         clauses = self.clause_repo.list_by_document(document_id)
         if not clauses:

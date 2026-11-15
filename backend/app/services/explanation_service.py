@@ -58,6 +58,13 @@ class ExplanationService:
         if not doc:
             raise DocumentNotFoundError(f"Document '{document_id}' not found")
 
+        existing = self.expl_repo.list_by_document(document_id)
+        if existing and not force:
+            if doc.status != DocumentStatus.EXPLAINED:
+                doc.status = DocumentStatus.EXPLAINED
+                self.db.commit()
+            return existing
+
         valid_statuses = {
             DocumentStatus.CLAUSES_SEGMENTED,
             DocumentStatus.CLASSIFIED,
@@ -69,10 +76,6 @@ class ExplanationService:
                 f"Document '{document_id}' status is '{doc.status.value}'. "
                 "Must be RISK_SCORED, CLASSIFIED, or EXPLAINED."
             )
-
-        existing = self.expl_repo.list_by_document(document_id)
-        if existing and not force:
-            return existing
 
         clauses = self.clause_repo.list_by_document(document_id)
         if not clauses:

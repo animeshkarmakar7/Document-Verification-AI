@@ -45,6 +45,14 @@ class ClauseSegmentationService:
         )
 
         if existing_clauses and not force:
+            if document.status not in {
+                DocumentStatus.CLAUSES_SEGMENTED,
+                DocumentStatus.CLASSIFIED,
+                DocumentStatus.RISK_SCORED,
+                DocumentStatus.EXPLAINED,
+            }:
+                document.status = DocumentStatus.CLAUSES_SEGMENTED
+                self.db.commit()
             return existing_clauses
 
         ocr_result = self.ocr_repository.get_by_document_id(document_id)

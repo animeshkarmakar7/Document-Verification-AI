@@ -46,6 +46,30 @@ def test_explain_document_invalid_status(mock_db):
         service.explain_document("doc-1")
 
 
+def test_explain_document_repairs_status_when_reusing_existing_results(mock_db):
+    doc = Document(
+        id="doc-1",
+        original_filename="doc.pdf",
+        stored_filename="stored.pdf",
+        mime_type="application/pdf",
+        extension="pdf",
+        storage_uri="/tmp/doc.pdf",
+        object_key="doc-1.pdf",
+        file_size=1024,
+        sha256="abc123",
+        status=DocumentStatus.FAILED,
+    )
+    existing_explanation = MagicMock()
+    service = ExplanationService(db=mock_db)
+    service.doc_repo.get_by_id = MagicMock(return_value=doc)
+    service.expl_repo.list_by_document = MagicMock(return_value=[existing_explanation])
+
+    results = service.explain_document("doc-1")
+
+    assert results == [existing_explanation]
+    assert doc.status == DocumentStatus.EXPLAINED
+
+
 def test_explain_document_success(mock_db):
     doc = Document(
         id="doc-1",

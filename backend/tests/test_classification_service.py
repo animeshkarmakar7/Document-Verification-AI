@@ -166,6 +166,26 @@ def test_classify_document_not_ready():
         service.classify_document("doc-1")
 
 
+def test_classify_document_repairs_status_when_reusing_existing_results():
+    existing = ClauseClassification(
+        document_id="doc-1",
+        clause_pk="pk-1",
+        clause_id="doc-1-clause-0001",
+        category=ClauseCategory.PAYMENT_TERMS,
+        model_version="llama-3.1-8b-instant",
+        raw_response={},
+        source_start=0,
+        source_end=20,
+    )
+    FakeClassificationRepository.classifications = [existing]
+    FakeDocumentRepository.document.status = DocumentStatus.FAILED
+
+    results = ClauseClassificationService(FakeDb()).classify_document("doc-1")
+
+    assert results == [existing]
+    assert FakeDocumentRepository.document.status == DocumentStatus.CLASSIFIED
+
+
 def test_classify_document_not_found():
     service = ClauseClassificationService(FakeDb())
     with pytest.raises(DocumentNotFoundError):

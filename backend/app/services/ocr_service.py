@@ -44,6 +44,14 @@ class OCRService:
         )
 
         if existing_result is not None:
+            if document.status in {
+                DocumentStatus.UPLOADED,
+                DocumentStatus.QUEUED,
+                DocumentStatus.PROCESSING,
+                DocumentStatus.FAILED,
+            }:
+                document.status = DocumentStatus.OCR_COMPLETE
+                self.db.commit()
             return existing_result
 
         if document.status not in {

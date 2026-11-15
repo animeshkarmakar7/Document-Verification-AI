@@ -48,7 +48,7 @@ class DocumentSummaryOutput(BaseModel):
 
 
 class DocumentSummaryBatchOutput(BaseModel):
-    executive_summary: str
+    executive_summary: str = ""
     key_points: list[VerifiedSummaryItem]
     important_dates_fees: list[VerifiedSummaryItem]
     user_obligations: list[VerifiedSummaryItem]
@@ -180,7 +180,7 @@ class LLMExplainer:
             raise ExplanationError("GROQ_API_KEY is required for document summaries.")
 
         try:
-            chunks = [clauses[index : index + 8] for index in range(0, len(clauses), 8)]
+            chunks = [clauses[index : index + 3] for index in range(0, len(clauses), 3)]
             results = []
             for chunk in chunks:
                 clause_payload = [
