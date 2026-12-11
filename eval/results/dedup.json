@@ -1,0 +1,14 @@
+{
+  "n_documents": 20,
+  "duplicate_uploads": 5,
+  "unique_content_count": 15,
+  "content_multiplicity": {
+    "1": 10,
+    "2": 5
+  },
+  "calls_off": 20,
+  "calls_on": 15,
+  "percent_reduction": 25.0,
+  "measurement": "actual SentenceTransformer.encode invocations counted by EmbeddingCounter",
+  "seed": 42
+}

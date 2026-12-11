@@ -1,0 +1,24 @@
+{
+  "pdf": "D:\\LegalDocAi\\local_storage\\legal-documents\\documents\\raw\\5e0c7e4d-ec1e-4624-bda5-851ed3248dea.pdf",
+  "pages": 50,
+  "shard_pages": 10,
+  "workers": 4,
+  "runs_per_mode": 3,
+  "sequential_seconds": [
+    85.52744320000056,
+    79.46418429999903,
+    80.35026469999866
+  ],
+  "sharded_seconds": [
+    94.69737239999813,
+    89.8549755999993,
+    91.22188520000782
+  ],
+  "mean_sequential_seconds": 81.78063073333276,
+  "stddev_sequential_seconds": 3.2749408184116646,
+  "mean_sharded_seconds": 91.92474440000176,
+  "stddev_sharded_seconds": 2.496539601813237,
+  "percent_improvement": -12.404054084330248,
+  "measurement_scope": "PDF page extraction + chunking + isolated Chroma indexing/embedding",
+  "worker_implementation": "local ProcessPoolExecutor; Kafka/Celery dispatch is not included"
+}

@@ -1,0 +1,905 @@
+[
+  {
+    "query_id": "q001",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What type of agreement is this document?",
+    "ground_truth_answer": "It is a sample Residential House Rent Agreement.",
+    "answerable": true,
+    "category": "agreement_type",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 930,
+        "excerpt": "Sample Residential House Rent Agreement — 1 \nRESIDENTIAL HOUSE RENT AGREEMENT \nSAMPLE / FICTIONAL LEGAL DOCUMENT \nFor demonstration and document-processing/testing purposes only \n \nThis Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, \nMaharashtra, India. \nBETWEEN \nMr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the \n“Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and \npermitted assigns); \nAND \nMr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred \nto as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and \npermitted assigns). \nThe Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q002",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Is this residential rent agreement described as a fictional sample for demonstration and testing?",
+    "ground_truth_answer": "Yes. The document is explicitly labelled a sample and fictional legal document for demonstration and document-processing/testing.",
+    "answerable": true,
+    "category": "document_scope",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 930,
+        "excerpt": "Sample Residential House Rent Agreement — 1 \nRESIDENTIAL HOUSE RENT AGREEMENT \nSAMPLE / FICTIONAL LEGAL DOCUMENT \nFor demonstration and document-processing/testing purposes only \n \nThis Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, \nMaharashtra, India. \nBETWEEN \nMr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the \n“Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and \npermitted assigns); \nAND \nMr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred \nto as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and \npermitted assigns). \nThe Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q003",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "On what date and in which city was the sample rental agreement made?",
+    "ground_truth_answer": "It was made on 1 September 2026 in Pune, Maharashtra, India.",
+    "answerable": true,
+    "category": "date_location",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 930,
+        "excerpt": "Sample Residential House Rent Agreement — 1 \nRESIDENTIAL HOUSE RENT AGREEMENT \nSAMPLE / FICTIONAL LEGAL DOCUMENT \nFor demonstration and document-processing/testing purposes only \n \nThis Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, \nMaharashtra, India. \nBETWEEN \nMr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the \n“Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and \npermitted assigns); \nAND \nMr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred \nto as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and \npermitted assigns). \nThe Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q004",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How much is the refundable security deposit?",
+    "ground_truth_answer": "The refundable security deposit is INR 96,000.",
+    "answerable": true,
+    "category": "financial_term",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002",
+        "heading": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises",
+        "source_start": 932,
+        "source_end": 1207,
+        "excerpt": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises \ndescribed below; and WHEREAS the Tenant desires to occupy the premises solely for residential purposes upon the \nterms and conditions contained in this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q005",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "The security deposit equals how many months of the initial monthly rent?",
+    "ground_truth_answer": "The security deposit equals three months of the initial monthly rent.",
+    "answerable": true,
+    "category": "financial_term",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002",
+        "heading": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises",
+        "source_start": 932,
+        "source_end": 1207,
+        "excerpt": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises \ndescribed below; and WHEREAS the Tenant desires to occupy the premises solely for residential purposes upon the \nterms and conditions contained in this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q006",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the stated purpose of the security deposit?",
+    "ground_truth_answer": "The security deposit secures the tenant's performance under the agreement.",
+    "answerable": true,
+    "category": "financial_term",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002",
+        "heading": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises",
+        "source_start": 932,
+        "source_end": 1207,
+        "excerpt": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises \ndescribed below; and WHEREAS the Tenant desires to occupy the premises solely for residential purposes upon the \nterms and conditions contained in this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q007",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Can the tenant sublet the premises without the landlord's prior written consent?",
+    "ground_truth_answer": "No. The tenant must not sublet the premises without the landlord's prior written consent.",
+    "answerable": true,
+    "category": "restriction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003",
+        "heading": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as",
+        "source_start": 1209,
+        "source_end": 1854,
+        "excerpt": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as \nfollows. \nNote: This is a fictional sample agreement. Names, addresses, dates, amounts, registration details and clauses are \ninvented for testing purposes and should not be relied upon as legal advice. \nParticular Details \nPremises Flat No. 402, Maple Residency, Baner, Pune, \nMaharashtra \nApprox. Area 1,050 sq. ft. carpet area (fictional) \nPermitted Use Residential use only \nFurnishing Semi-furnished \nAgreement Term 24 months \nCommencement 1 September 2026 \nExpiry 31 August 2028 \n  \n\nSample Residential House Rent Agreement — 2"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q008",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "May the tenant grant possession of the premises to another person without written consent?",
+    "ground_truth_answer": "No. The tenant must not grant possession of the premises or any part to another person without the landlord's prior written consent.",
+    "answerable": true,
+    "category": "restriction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003",
+        "heading": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as",
+        "source_start": 1209,
+        "source_end": 1854,
+        "excerpt": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as \nfollows. \nNote: This is a fictional sample agreement. Names, addresses, dates, amounts, registration details and clauses are \ninvented for testing purposes and should not be relied upon as legal advice. \nParticular Details \nPremises Flat No. 402, Maple Residency, Baner, Pune, \nMaharashtra \nApprox. Area 1,050 sq. ft. carpet area (fictional) \nPermitted Use Residential use only \nFurnishing Semi-furnished \nAgreement Term 24 months \nCommencement 1 September 2026 \nExpiry 31 August 2028 \n  \n\nSample Residential House Rent Agreement — 2"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q009",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which part of the rental agreement deals with subletting, assignment and sharing?",
+    "ground_truth_answer": "The provision is clause 7, titled 'Subletting, Assignment and Sharing', represented by the stored clause ID ending in clause-0003.",
+    "answerable": true,
+    "category": "clause_lookup",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003",
+        "heading": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as",
+        "source_start": 1209,
+        "source_end": 1854,
+        "excerpt": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as \nfollows. \nNote: This is a fictional sample agreement. Names, addresses, dates, amounts, registration details and clauses are \ninvented for testing purposes and should not be relied upon as legal advice. \nParticular Details \nPremises Flat No. 402, Maple Residency, Baner, Pune, \nMaharashtra \nApprox. Area 1,050 sq. ft. carpet area (fictional) \nPermitted Use Residential use only \nFurnishing Semi-furnished \nAgreement Term 24 months \nCommencement 1 September 2026 \nExpiry 31 August 2028 \n  \n\nSample Residential House Rent Agreement — 2"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q010",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What should the parties inspect when the premises are handed over?",
+    "ground_truth_answer": "At handover, the parties may inspect and record the condition of walls, flooring, plumbing fixtures, electrical fittings, appliances and furniture.",
+    "answerable": true,
+    "category": "property_condition",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004",
+        "heading": "1. GRANT OF TENANCY AND TERM",
+        "source_start": 1856,
+        "source_end": 1884,
+        "excerpt": "1. GRANT OF TENANCY AND TERM"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q011",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which parts of the property may be checked and recorded during handover?",
+    "ground_truth_answer": "The parties may record the condition of walls, flooring, plumbing fixtures, electrical fittings, appliances and furniture.",
+    "answerable": true,
+    "category": "property_condition",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004",
+        "heading": "1. GRANT OF TENANCY AND TERM",
+        "source_start": 1856,
+        "source_end": 1884,
+        "excerpt": "1. GRANT OF TENANCY AND TERM"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q012",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "At what stage should the parties inspect the condition of the premises?",
+    "ground_truth_answer": "The inspection is to take place at handover of the premises.",
+    "answerable": true,
+    "category": "property_condition",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004",
+        "heading": "1. GRANT OF TENANCY AND TERM",
+        "source_start": 1856,
+        "source_end": 1884,
+        "excerpt": "1. GRANT OF TENANCY AND TERM"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q013",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Does the rental agreement and its schedules supersede prior oral discussions about the tenancy?",
+    "ground_truth_answer": "Yes. The agreement and its schedules constitute the parties' understanding concerning the tenancy and supersede prior oral discussions about the same subject matter.",
+    "answerable": true,
+    "category": "agreement_interpretation",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005",
+        "heading": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this",
+        "source_start": 1886,
+        "source_end": 2005,
+        "excerpt": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this \nAgreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q014",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What constitutes the parties' understanding concerning the tenancy under the entire-agreement provision?",
+    "ground_truth_answer": "The agreement together with its schedules constitutes the parties' understanding concerning the tenancy.",
+    "answerable": true,
+    "category": "agreement_interpretation",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005",
+        "heading": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this",
+        "source_start": 1886,
+        "source_end": 2005,
+        "excerpt": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this \nAgreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q015",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which provision addresses earlier oral discussions about the rental arrangement?",
+    "ground_truth_answer": "Section 19.1, titled 'Entire Agreement', addresses earlier oral discussions and says the agreement and schedules supersede them on the same subject matter.",
+    "answerable": true,
+    "category": "clause_lookup",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005",
+        "heading": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this",
+        "source_start": 1886,
+        "source_end": 2005,
+        "excerpt": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this \nAgreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q016",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How many ceiling fans are listed in Schedule A?",
+    "ground_truth_answer": "Schedule A lists four ceiling fans.",
+    "answerable": true,
+    "category": "inventory_quantity",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "source_start": 2007,
+        "source_end": 2201,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, \nending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q017",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How many LED light fixtures are included in the sample inventory?",
+    "ground_truth_answer": "Schedule A lists eight LED light fixtures.",
+    "answerable": true,
+    "category": "inventory_quantity",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "source_start": 2007,
+        "source_end": 2201,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, \nending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q018",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How many air conditioners are listed in the sample inventory?",
+    "ground_truth_answer": "Schedule A lists two air conditioners.",
+    "answerable": true,
+    "category": "inventory_quantity",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "source_start": 2007,
+        "source_end": 2201,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, \nending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q019",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which items and quantities appear in Schedule A's sample inventory?",
+    "ground_truth_answer": "The inventory lists four ceiling fans, eight LED light fixtures and two air conditioners.",
+    "answerable": true,
+    "category": "inventory_quantity",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "source_start": 2007,
+        "source_end": 2201,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, \nending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q020",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What is an agreement for sale of a house intended to set out?",
+    "ground_truth_answer": "The agreement for sale sets out the terms and conditions of a property sale, including the sale amount and the future date for full payment.",
+    "answerable": true,
+    "category": "agreement_type",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 872,
+        "excerpt": "Agreement for Sale of a House \n \nAn agreement of sale constitutes the terms and conditions of sale of a property by the seller to the \nbuyer. These terms and conditions include the amount at which it is to be sold and the future date of \nfull payment.  \n \nThis draft of ‘ Agreement for Sale of a House ’ was downloaded from LawRato.com – Consult the \nbest Property lawyer at http://lawrato.com/property-lawyers  \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n\n \n \nDraft of Agreement for Sale of a House \n \nThis Agreement of sale made at .................. on this.............. day of ................... 20___, between A \nson of ..................... resident of .................. hereinafter called the vendor of the ONE PART and B son \nof ............................... resident of .............................. hereinafter called the purchaser of the OTHER \nPART."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q021",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "Which parties are involved in the house-sale agreement described in the document?",
+    "ground_truth_answer": "The parties are the seller/vendor and the buyer/purchaser.",
+    "answerable": true,
+    "category": "parties",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 872,
+        "excerpt": "Agreement for Sale of a House \n \nAn agreement of sale constitutes the terms and conditions of sale of a property by the seller to the \nbuyer. These terms and conditions include the amount at which it is to be sold and the future date of \nfull payment.  \n \nThis draft of ‘ Agreement for Sale of a House ’ was downloaded from LawRato.com – Consult the \nbest Property lawyer at http://lawrato.com/property-lawyers  \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n\n \n \nDraft of Agreement for Sale of a House \n \nThis Agreement of sale made at .................. on this.............. day of ................... 20___, between A \nson of ..................... resident of .................. hereinafter called the vendor of the ONE PART and B son \nof ............................... resident of .............................. hereinafter called the purchaser of the OTHER \nPART."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q022",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What financial term and payment timing are described as part of a house-sale agreement?",
+    "ground_truth_answer": "The introductory text says the agreement should state the sale amount and the future date for full payment. The stored excerpt does not provide a specific price or payment date.",
+    "answerable": true,
+    "category": "financial_term",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 872,
+        "excerpt": "Agreement for Sale of a House \n \nAn agreement of sale constitutes the terms and conditions of sale of a property by the seller to the \nbuyer. These terms and conditions include the amount at which it is to be sold and the future date of \nfull payment.  \n \nThis draft of ‘ Agreement for Sale of a House ’ was downloaded from LawRato.com – Consult the \nbest Property lawyer at http://lawrato.com/property-lawyers  \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n\n \n \nDraft of Agreement for Sale of a House \n \nThis Agreement of sale made at .................. on this.............. day of ................... 20___, between A \nson of ..................... resident of .................. hereinafter called the vendor of the ONE PART and B son \nof ............................... resident of .............................. hereinafter called the purchaser of the OTHER \nPART."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q023",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What execution and signature details appear in the house-sale agreement's closing section?",
+    "ground_truth_answer": "The closing section states that the parties sign and deliver the agreement; it identifies the vendor as Shri A and the purchaser as Shri B using placeholders, and includes witness lines.",
+    "answerable": true,
+    "category": "signatures",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0002",
+        "heading": "WHEREAS the vendor is absolutely seized and possessed of or well and sufficiently entitled to the",
+        "source_start": 874,
+        "source_end": 1188,
+        "excerpt": "WHEREAS the vendor is absolutely seized and possessed of or well and sufficiently entitled to the \nhouse more fully described in the Schedule hereunder: \nAND WHEREAS the vendor has agreed to sell his house to the purchaser on the terms and \nconditions hereafter set-forth. \nNOW this Agreement Witnesseth as Follows"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q024",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "Does the closing section provide space for witnesses?",
+    "ground_truth_answer": "Yes. The closing section provides lines for two witnesses.",
+    "answerable": true,
+    "category": "signatures",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0002",
+        "heading": "WHEREAS the vendor is absolutely seized and possessed of or well and sufficiently entitled to the",
+        "source_start": 874,
+        "source_end": 1188,
+        "excerpt": "WHEREAS the vendor is absolutely seized and possessed of or well and sufficiently entitled to the \nhouse more fully described in the Schedule hereunder: \nAND WHEREAS the vendor has agreed to sell his house to the purchaser on the terms and \nconditions hereafter set-forth. \nNOW this Agreement Witnesseth as Follows"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q025",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "How are the vendor and purchaser identified in the signature section?",
+    "ground_truth_answer": "The vendor is shown as Shri A and the purchaser as Shri B; these are placeholders in the sample text.",
+    "answerable": true,
+    "category": "signatures",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0002",
+        "heading": "WHEREAS the vendor is absolutely seized and possessed of or well and sufficiently entitled to the",
+        "source_start": 874,
+        "source_end": 1188,
+        "excerpt": "WHEREAS the vendor is absolutely seized and possessed of or well and sufficiently entitled to the \nhouse more fully described in the Schedule hereunder: \nAND WHEREAS the vendor has agreed to sell his house to the purchaser on the terms and \nconditions hereafter set-forth. \nNOW this Agreement Witnesseth as Follows"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q026",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What is the exact sale price of the house?",
+    "ground_truth_answer": "The currently stored house-sale clauses do not specify an exact sale price. The system should state that the amount cannot be determined from the available clauses.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q027",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the tenant's passport number in the stored rental-agreement clauses?",
+    "ground_truth_answer": "The currently stored rental-agreement clauses do not state the tenant's passport number.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q028",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which exact bank account number should the tenant use to pay rent?",
+    "ground_truth_answer": "The currently stored clauses do not identify a specific bank account number for rent payments.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q029",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What exact penalty rate applies to late rent payment?",
+    "ground_truth_answer": "The currently stored clauses do not specify an exact late-payment penalty rate or amount.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "q030",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "On what date was the house sale registered?",
+    "ground_truth_answer": "The currently stored house-sale clauses do not specify a property registration date.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_001",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the monthly rent amount for the residential premises leased under the agreement?",
+    "ground_truth_answer": "The monthly rent for the residential premises is INR 32,000 (Rupees Thirty-Two Thousand only).",
+    "answerable": true,
+    "category": "metadata",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "source_start": 0,
+        "source_end": 930,
+        "excerpt": "Sample Residential House Rent Agreement — 1 \nRESIDENTIAL HOUSE RENT AGREEMENT \nSAMPLE / FICTIONAL LEGAL DOCUMENT \nFor demonstration and document-processing/testing purposes only \n \nThis Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, \nMaharashtra, India. \nBETWEEN \nMr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the \n“Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and \npermitted assigns); \nAND \nMr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred \nto as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and \npermitted assigns). \nThe Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_002",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Can a renter use the upfront safety money held by the property owner to cover their last monthly payment before moving out?",
+    "ground_truth_answer": "A renter cannot normally apply the upfront deposit toward their final month's rent payment. This is only permitted if the property owner explicitly agrees to it in writing.",
+    "answerable": true,
+    "category": "paraphrase",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002",
+        "heading": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises",
+        "source_start": 932,
+        "source_end": 1207,
+        "excerpt": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises \ndescribed below; and WHEREAS the Tenant desires to occupy the premises solely for residential purposes upon the \nterms and conditions contained in this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_003",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What are a tenant's obligations regarding the rental property when the residential lease agreement terminates or expires?",
+    "ground_truth_answer": "When the agreement terminates or expires, the tenant must vacate the premises, remove all personal belongings, and return all keys and access devices. Additionally, the tenant must hand over the property in a reasonably clean condition, accounting for ordinary wear and tear.",
+    "answerable": true,
+    "category": "obligation",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003",
+        "heading": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as",
+        "source_start": 1209,
+        "source_end": 1854,
+        "excerpt": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as \nfollows. \nNote: This is a fictional sample agreement. Names, addresses, dates, amounts, registration details and clauses are \ninvented for testing purposes and should not be relied upon as legal advice. \nParticular Details \nPremises Flat No. 402, Maple Residency, Baner, Pune, \nMaharashtra \nApprox. Area 1,050 sq. ft. carpet area (fictional) \nPermitted Use Residential use only \nFurnishing Semi-furnished \nAgreement Term 24 months \nCommencement 1 September 2026 \nExpiry 31 August 2028 \n  \n\nSample Residential House Rent Agreement — 2"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_004",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Under a residential house rent agreement, which courts or authorities hold legal jurisdiction over tenancy disputes?",
+    "ground_truth_answer": "Courts or competent authorities having jurisdiction over the location of the leased premises hold jurisdiction. This is subject to applicable tenancy law and mandatory jurisdictional rules.",
+    "answerable": true,
+    "category": "metadata",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0004",
+        "heading": "1. GRANT OF TENANCY AND TERM",
+        "source_start": 1856,
+        "source_end": 1884,
+        "excerpt": "1. GRANT OF TENANCY AND TERM"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_005",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Can a property owner or an occupant decide to end the lease early without a specific reason during the first half year?",
+    "ground_truth_answer": "During the first six months, neither side is allowed to end the lease simply for convenience unless both sides agree to it or it is otherwise allowed by the contract or law.",
+    "answerable": true,
+    "category": "paraphrase",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005",
+        "heading": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this",
+        "source_start": 1886,
+        "source_end": 2005,
+        "excerpt": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this \nAgreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_006",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Under Schedule B of the payment summary, what are the monthly rent, security deposit, and overall term for the lease starting on 1 September 2026?",
+    "ground_truth_answer": "The monthly rent is INR 32,000 and the security deposit is INR 96,000. The tenancy term is set for 24 months, expiring on 31 August 2028.",
+    "answerable": true,
+    "category": "obligation",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "source_start": 2007,
+        "source_end": 2201,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, \nending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_007",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What obligations must a tenant fulfill when moving out at the end of the tenancy, and when will the security deposit be refunded?",
+    "ground_truth_answer": "When vacating the property, the tenant must remove all personal belongings, return all keys and access devices, and leave the premises in a reasonably clean condition. The balance of the security deposit will then be returned after vacant possession is delivered and any outstanding utility or other charges are reasonably determined.",
+    "answerable": true,
+    "category": "multi_clause",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0002",
+        "heading": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises",
+        "source_start": 932,
+        "source_end": 1207,
+        "excerpt": "WHEREAS the Landlord represents that he has lawful possession and authority to let out the residential premises \ndescribed below; and WHEREAS the Tenant desires to occupy the premises solely for residential purposes upon the \nterms and conditions contained in this Agreement."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0003",
+        "heading": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as",
+        "source_start": 1209,
+        "source_end": 1854,
+        "excerpt": "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as \nfollows. \nNote: This is a fictional sample agreement. Names, addresses, dates, amounts, registration details and clauses are \ninvented for testing purposes and should not be relied upon as legal advice. \nParticular Details \nPremises Flat No. 402, Maple Residency, Baner, Pune, \nMaharashtra \nApprox. Area 1,050 sq. ft. carpet area (fictional) \nPermitted Use Residential use only \nFurnishing Semi-furnished \nAgreement Term 24 months \nCommencement 1 September 2026 \nExpiry 31 August 2028 \n  \n\nSample Residential House Rent Agreement — 2"
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_008",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Starting from the lease commencement date of 1 September 2026, for how long are the landlord and tenant restricted from terminating the rental agreement for convenience?",
+    "ground_truth_answer": "Beginning on the commencement date of 1 September 2026, neither party may terminate the agreement for convenience for the first six (6) months, except by mutual agreement or where otherwise permitted.",
+    "answerable": true,
+    "category": "multi_clause",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0005",
+        "heading": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this",
+        "source_start": 1886,
+        "source_end": 2005,
+        "excerpt": "1.1. Grant — The Landlord lets and the Tenant takes the Premises on a monthly tenancy basis subject to this \nAgreement."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "source_start": 2007,
+        "source_end": 2201,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, \nending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_009",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the complete address and flat number of the rental property covered by this agreement?",
+    "ground_truth_answer": "The stored clauses do not state this information.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  },
+  {
+    "query_id": "g01_010",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the required notice period for either party to terminate the tenancy agreement?",
+    "ground_truth_answer": "The stored clauses do not state this information.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": null,
+        "excerpt": null
+      }
+    ],
+    "question_origin": "repository retrieval_gold_v2; provenance is not fully recorded",
+    "review_status": "needs human review"
+  }
+]
