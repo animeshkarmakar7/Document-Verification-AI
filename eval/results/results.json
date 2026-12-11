@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-11T15:24:58.883519+00:00",
+  "generated_at": "2026-12-11T17:26:18.149923+00:00",
   "environment": {
-    "python": "3.14.0",
+    "python": "3.13.17",
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "AMD Ryzen 5 4600H with Radeon Graphics",
     "cpu_count": 12,
@@ -27,37 +27,33 @@
       "torch": "2.13.0",
       "sentence-transformers": "6.0.0",
       "chromadb": "1.5.9",
-      "ragas": "0.4.3",
+      "ragas": "0.4.4",
       "pytest": "9.1.1",
       "google-genai": "1.75.0",
-      "openai": "2.54.0",
+      "openai": "1.109.1",
       "pytesseract": "0.3.13"
     }
   },
   "steps": {
     "dedup": {
       "status": "measured",
-      "source": "D:\\LegalDocAi\\eval\\results\\dedup.json",
-      "reused": true
+      "duration_seconds": 23.889491299996735
     },
     "sharding": {
       "status": "measured",
-      "source": "D:\\LegalDocAi\\eval\\results\\sharding.json",
-      "reused": true
+      "duration_seconds": 502.9666853999952
     },
     "retrieval": {
       "status": "measured",
-      "source": "D:\\LegalDocAi\\eval\\results\\retrieval.json",
-      "reused": true
+      "duration_seconds": 79.59889909999038
     },
     "ragas": {
       "status": "partial",
-      "source": "D:\\LegalDocAi\\eval\\results\\ragas.json",
-      "reused": true
+      "duration_seconds": 78.71145650000835
     },
     "tests": {
       "status": "measured",
-      "reused": true
+      "duration_seconds": 154.2040657000034
     }
   },
   "dedup": {
@@ -81,20 +77,20 @@
     "workers": 4,
     "runs_per_mode": 3,
     "sequential_seconds": [
-      85.52744320000056,
-      79.46418429999903,
-      80.35026469999866
+      70.39789290000044,
+      72.33947009999247,
+      73.71688079999876
     ],
     "sharded_seconds": [
-      94.69737239999813,
-      89.8549755999993,
-      91.22188520000782
+      96.29878550001013,
+      94.87261360000412,
+      94.3496279999963
     ],
-    "mean_sequential_seconds": 81.78063073333276,
-    "stddev_sequential_seconds": 3.2749408184116646,
-    "mean_sharded_seconds": 91.92474440000176,
-    "stddev_sharded_seconds": 2.496539601813237,
-    "percent_improvement": -12.404054084330248,
+    "mean_sequential_seconds": 72.15141459999722,
+    "stddev_sequential_seconds": 1.6674662885325926,
+    "mean_sharded_seconds": 95.17367570000351,
+    "stddev_sharded_seconds": 1.0088520857921008,
+    "percent_improvement": -31.90826018816154,
     "measurement_scope": "PDF page extraction + chunking + isolated Chroma indexing/embedding",
     "worker_implementation": "local ProcessPoolExecutor; Kafka/Celery dispatch is not included"
   },
@@ -111,22 +107,22 @@
       "dense_only": {
         "hit_at_k": 0.30303030303030304,
         "mrr_at_10": 0.2098845598845599,
-        "latency_ms_p50": 296.2291500007268,
-        "latency_ms_p95": 339.25958999825525,
+        "latency_ms_p50": 276.2067000003299,
+        "latency_ms_p95": 324.31809000700014,
         "latency_samples": 40
       },
       "bm25_only": {
         "hit_at_k": 0.30303030303030304,
         "mrr_at_10": 0.22587782587782587,
-        "latency_ms_p50": 7.492450000427198,
-        "latency_ms_p95": 9.655609999026636,
+        "latency_ms_p50": 7.277499993506353,
+        "latency_ms_p95": 8.748914996976962,
         "latency_samples": 40
       },
       "hybrid_rrf": {
         "hit_at_k": 0.3939393939393939,
         "mrr_at_10": 0.24393939393939393,
-        "latency_ms_p50": 297.1349499930511,
-        "latency_ms_p95": 346.3652250058658,
+        "latency_ms_p50": 279.3122000002768,
+        "latency_ms_p95": 324.1692850002437,
         "latency_samples": 40
       }
     },
@@ -148,8 +144,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 444.56499999796506,
-        "latency_ms_p95": 444.56499999796506
+        "latency_ms_p50": 247.40920000476763,
+        "latency_ms_p95": 247.40920000476763
       },
       {
         "query_id": "q001",
@@ -168,8 +164,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.16666666666666666,
-        "latency_ms_p50": 9.246099987649359,
-        "latency_ms_p95": 9.246099987649359
+        "latency_ms_p50": 5.683900002622977,
+        "latency_ms_p95": 5.683900002622977
       },
       {
         "query_id": "q001",
@@ -188,8 +184,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 297.52759999246337,
-        "latency_ms_p95": 297.52759999246337
+        "latency_ms_p50": 247.63840000377968,
+        "latency_ms_p95": 247.63840000377968
       },
       {
         "query_id": "q002",
@@ -208,8 +204,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.3333333333333333,
-        "latency_ms_p50": 310.6728999991901,
-        "latency_ms_p95": 310.6728999991901
+        "latency_ms_p50": 283.95730000920594,
+        "latency_ms_p95": 283.95730000920594
       },
       {
         "query_id": "q002",
@@ -228,8 +224,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 8.962000007159077,
-        "latency_ms_p95": 8.962000007159077
+        "latency_ms_p50": 6.914500001585111,
+        "latency_ms_p95": 6.914500001585111
       },
       {
         "query_id": "q002",
@@ -248,8 +244,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 325.76990000961814,
-        "latency_ms_p95": 325.76990000961814
+        "latency_ms_p50": 259.0509000001475,
+        "latency_ms_p95": 259.0509000001475
       },
       {
         "query_id": "q003",
@@ -268,8 +264,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 305.50979998952243,
-        "latency_ms_p95": 305.50979998952243
+        "latency_ms_p50": 250.54269999964163,
+        "latency_ms_p95": 250.54269999964163
       },
       {
         "query_id": "q003",
@@ -288,8 +284,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 8.685299995704554,
-        "latency_ms_p95": 8.685299995704554
+        "latency_ms_p50": 7.303300008061342,
+        "latency_ms_p95": 7.303300008061342
       },
       {
         "query_id": "q003",
@@ -308,8 +304,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 346.76469999249093,
-        "latency_ms_p95": 346.76469999249093
+        "latency_ms_p50": 259.61280000046827,
+        "latency_ms_p95": 259.61280000046827
       },
       {
         "query_id": "q004",
@@ -328,8 +324,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 320.6094000051962,
-        "latency_ms_p95": 320.6094000051962
+        "latency_ms_p50": 248.54939999931958,
+        "latency_ms_p95": 248.54939999931958
       },
       {
         "query_id": "q004",
@@ -348,8 +344,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 8.339699998032302,
-        "latency_ms_p95": 8.339699998032302
+        "latency_ms_p50": 6.648299997323193,
+        "latency_ms_p95": 6.648299997323193
       },
       {
         "query_id": "q004",
@@ -368,8 +364,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 306.47969999699853,
-        "latency_ms_p95": 306.47969999699853
+        "latency_ms_p50": 267.08119999966584,
+        "latency_ms_p95": 267.08119999966584
       },
       {
         "query_id": "q005",
@@ -388,8 +384,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 292.5612999970326,
-        "latency_ms_p95": 292.5612999970326
+        "latency_ms_p50": 273.34899999550544,
+        "latency_ms_p95": 273.34899999550544
       },
       {
         "query_id": "q005",
@@ -408,8 +404,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 9.618299998692237,
-        "latency_ms_p95": 9.618299998692237
+        "latency_ms_p50": 7.483699999283999,
+        "latency_ms_p95": 7.483699999283999
       },
       {
         "query_id": "q005",
@@ -428,8 +424,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 325.09810000192374,
-        "latency_ms_p95": 325.09810000192374
+        "latency_ms_p50": 272.4224999983562,
+        "latency_ms_p95": 272.4224999983562
       },
       {
         "query_id": "q006",
@@ -448,8 +444,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 296.6135999886319,
-        "latency_ms_p95": 296.6135999886319
+        "latency_ms_p50": 274.5762999984436,
+        "latency_ms_p95": 274.5762999984436
       },
       {
         "query_id": "q006",
@@ -468,8 +464,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 8.28949999413453,
-        "latency_ms_p95": 8.28949999413453
+        "latency_ms_p50": 8.039699998334982,
+        "latency_ms_p95": 8.039699998334982
       },
       {
         "query_id": "q006",
@@ -488,8 +484,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 294.26819999935105,
-        "latency_ms_p95": 294.26819999935105
+        "latency_ms_p50": 290.25620000902563,
+        "latency_ms_p95": 290.25620000902563
       },
       {
         "query_id": "q007",
@@ -508,8 +504,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 272.4105000088457,
-        "latency_ms_p95": 272.4105000088457
+        "latency_ms_p50": 297.00900000170805,
+        "latency_ms_p95": 297.00900000170805
       },
       {
         "query_id": "q007",
@@ -528,8 +524,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.0863000000827014,
-        "latency_ms_p95": 7.0863000000827014
+        "latency_ms_p50": 8.69619999139104,
+        "latency_ms_p95": 8.69619999139104
       },
       {
         "query_id": "q007",
@@ -548,8 +544,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 285.36940000776667,
-        "latency_ms_p95": 285.36940000776667
+        "latency_ms_p50": 308.8761999970302,
+        "latency_ms_p95": 308.8761999970302
       },
       {
         "query_id": "q008",
@@ -568,8 +564,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 299.3121000035899,
-        "latency_ms_p95": 299.3121000035899
+        "latency_ms_p50": 321.7621999938274,
+        "latency_ms_p95": 321.7621999938274
       },
       {
         "query_id": "q008",
@@ -588,8 +584,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 9.326899991719984,
-        "latency_ms_p95": 9.326899991719984
+        "latency_ms_p50": 9.047500003362074,
+        "latency_ms_p95": 9.047500003362074
       },
       {
         "query_id": "q008",
@@ -608,8 +604,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 277.1478000067873,
-        "latency_ms_p95": 277.1478000067873
+        "latency_ms_p50": 323.9474000001792,
+        "latency_ms_p95": 323.9474000001792
       },
       {
         "query_id": "q009",
@@ -628,8 +624,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 283.05969999928493,
-        "latency_ms_p95": 283.05969999928493
+        "latency_ms_p50": 297.9581999970833,
+        "latency_ms_p95": 297.9581999970833
       },
       {
         "query_id": "q009",
@@ -648,8 +644,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.37170000502374,
-        "latency_ms_p95": 7.37170000502374
+        "latency_ms_p50": 7.182500005001202,
+        "latency_ms_p95": 7.182500005001202
       },
       {
         "query_id": "q009",
@@ -668,8 +664,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 274.11930001107976,
-        "latency_ms_p95": 274.11930001107976
+        "latency_ms_p50": 305.5045999935828,
+        "latency_ms_p95": 305.5045999935828
       },
       {
         "query_id": "q010",
@@ -688,8 +684,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 276.96149999974295,
-        "latency_ms_p95": 276.96149999974295
+        "latency_ms_p50": 277.42480000597425,
+        "latency_ms_p95": 277.42480000597425
       },
       {
         "query_id": "q010",
@@ -708,8 +704,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.419000001391396,
-        "latency_ms_p95": 7.419000001391396
+        "latency_ms_p50": 7.270099988090806,
+        "latency_ms_p95": 7.270099988090806
       },
       {
         "query_id": "q010",
@@ -728,8 +724,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 281.68169999844395,
-        "latency_ms_p95": 281.68169999844395
+        "latency_ms_p50": 305.44549999467563,
+        "latency_ms_p95": 305.44549999467563
       },
       {
         "query_id": "q011",
@@ -748,8 +744,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 265.36470001155976,
-        "latency_ms_p95": 265.36470001155976
+        "latency_ms_p50": 297.82749999139924,
+        "latency_ms_p95": 297.82749999139924
       },
       {
         "query_id": "q011",
@@ -768,8 +764,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.362800010014325,
-        "latency_ms_p95": 7.362800010014325
+        "latency_ms_p50": 7.503400003770366,
+        "latency_ms_p95": 7.503400003770366
       },
       {
         "query_id": "q011",
@@ -788,8 +784,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 328.5792999959085,
-        "latency_ms_p95": 328.5792999959085
+        "latency_ms_p50": 267.56490000116173,
+        "latency_ms_p95": 267.56490000116173
       },
       {
         "query_id": "q012",
@@ -808,8 +804,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 276.2371999997413,
-        "latency_ms_p95": 276.2371999997413
+        "latency_ms_p50": 254.3219999934081,
+        "latency_ms_p95": 254.3219999934081
       },
       {
         "query_id": "q012",
@@ -828,8 +824,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.63619999634102,
-        "latency_ms_p95": 7.63619999634102
+        "latency_ms_p50": 7.208499999251217,
+        "latency_ms_p95": 7.208499999251217
       },
       {
         "query_id": "q012",
@@ -848,8 +844,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 311.75229999644216,
-        "latency_ms_p95": 311.75229999644216
+        "latency_ms_p50": 273.56719999806955,
+        "latency_ms_p95": 273.56719999806955
       },
       {
         "query_id": "q013",
@@ -868,8 +864,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 280.43529999558814,
-        "latency_ms_p95": 280.43529999558814
+        "latency_ms_p50": 266.9970999995712,
+        "latency_ms_p95": 266.9970999995712
       },
       {
         "query_id": "q013",
@@ -888,8 +884,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 8.928399998694658,
-        "latency_ms_p95": 8.928399998694658
+        "latency_ms_p50": 7.306800005608238,
+        "latency_ms_p95": 7.306800005608238
       },
       {
         "query_id": "q013",
@@ -908,8 +904,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 287.0536999980686,
-        "latency_ms_p95": 287.0536999980686
+        "latency_ms_p50": 274.5996000012383,
+        "latency_ms_p95": 274.5996000012383
       },
       {
         "query_id": "q014",
@@ -928,8 +924,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 300.0371000089217,
-        "latency_ms_p95": 300.0371000089217
+        "latency_ms_p50": 271.2657000083709,
+        "latency_ms_p95": 271.2657000083709
       },
       {
         "query_id": "q014",
@@ -948,8 +944,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.1,
-        "latency_ms_p50": 10.768299995106645,
-        "latency_ms_p95": 10.768299995106645
+        "latency_ms_p50": 7.337499991990626,
+        "latency_ms_p95": 7.337499991990626
       },
       {
         "query_id": "q014",
@@ -968,8 +964,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 307.3168999981135,
-        "latency_ms_p95": 307.3168999981135
+        "latency_ms_p50": 315.98830000439193,
+        "latency_ms_p95": 315.98830000439193
       },
       {
         "query_id": "q015",
@@ -988,8 +984,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 270.18219999445137,
-        "latency_ms_p95": 270.18219999445137
+        "latency_ms_p50": 262.17739999992773,
+        "latency_ms_p95": 262.17739999992773
       },
       {
         "query_id": "q015",
@@ -1008,8 +1004,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.479600011720322,
-        "latency_ms_p95": 7.479600011720322
+        "latency_ms_p50": 7.337800008826889,
+        "latency_ms_p95": 7.337800008826889
       },
       {
         "query_id": "q015",
@@ -1028,8 +1024,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 271.06470000580885,
-        "latency_ms_p95": 271.06470000580885
+        "latency_ms_p50": 279.3579999997746,
+        "latency_ms_p95": 279.3579999997746
       },
       {
         "query_id": "q016",
@@ -1048,8 +1044,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 276.56410000054166,
-        "latency_ms_p95": 276.56410000054166
+        "latency_ms_p50": 274.70460000040475,
+        "latency_ms_p95": 274.70460000040475
       },
       {
         "query_id": "q016",
@@ -1068,8 +1064,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 6.646199995884672,
-        "latency_ms_p95": 6.646199995884672
+        "latency_ms_p50": 7.030399996438064,
+        "latency_ms_p95": 7.030399996438064
       },
       {
         "query_id": "q016",
@@ -1088,8 +1084,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 278.2650000008289,
-        "latency_ms_p95": 278.2650000008289
+        "latency_ms_p50": 264.520700002322,
+        "latency_ms_p95": 264.520700002322
       },
       {
         "query_id": "q017",
@@ -1108,8 +1104,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 275.9758000029251,
-        "latency_ms_p95": 275.9758000029251
+        "latency_ms_p50": 266.5201000054367,
+        "latency_ms_p95": 266.5201000054367
       },
       {
         "query_id": "q017",
@@ -1128,8 +1124,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 6.864399998448789,
-        "latency_ms_p95": 6.864399998448789
+        "latency_ms_p50": 6.7636000021593645,
+        "latency_ms_p95": 6.7636000021593645
       },
       {
         "query_id": "q017",
@@ -1148,8 +1144,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 272.3307999985991,
-        "latency_ms_p95": 272.3307999985991
+        "latency_ms_p50": 298.78029999963474,
+        "latency_ms_p95": 298.78029999963474
       },
       {
         "query_id": "q018",
@@ -1168,8 +1164,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 270.8280999941053,
-        "latency_ms_p95": 270.8280999941053
+        "latency_ms_p50": 254.8356000042986,
+        "latency_ms_p95": 254.8356000042986
       },
       {
         "query_id": "q018",
@@ -1188,8 +1184,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.405500000459142,
-        "latency_ms_p95": 7.405500000459142
+        "latency_ms_p50": 7.387099991319701,
+        "latency_ms_p95": 7.387099991319701
       },
       {
         "query_id": "q018",
@@ -1208,8 +1204,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 283.26530000776984,
-        "latency_ms_p95": 283.26530000776984
+        "latency_ms_p50": 263.25139999971725,
+        "latency_ms_p95": 263.25139999971725
       },
       {
         "query_id": "q019",
@@ -1228,8 +1224,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 284.63619999820367,
-        "latency_ms_p95": 284.63619999820367
+        "latency_ms_p50": 285.6201999966288,
+        "latency_ms_p95": 285.6201999966288
       },
       {
         "query_id": "q019",
@@ -1248,8 +1244,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.2568999894429,
-        "latency_ms_p95": 7.2568999894429
+        "latency_ms_p50": 7.394600004772656,
+        "latency_ms_p95": 7.394600004772656
       },
       {
         "query_id": "q019",
@@ -1268,8 +1264,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 280.65369999967515,
-        "latency_ms_p95": 280.65369999967515
+        "latency_ms_p50": 272.342900003423,
+        "latency_ms_p95": 272.342900003423
       },
       {
         "query_id": "q020",
@@ -1288,8 +1284,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 295.8447000128217,
-        "latency_ms_p95": 295.8447000128217
+        "latency_ms_p50": 264.824600002612,
+        "latency_ms_p95": 264.824600002612
       },
       {
         "query_id": "q020",
@@ -1308,8 +1304,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 1.1420000082580373,
-        "latency_ms_p95": 1.1420000082580373
+        "latency_ms_p50": 1.0244000004604459,
+        "latency_ms_p95": 1.0244000004604459
       },
       {
         "query_id": "q020",
@@ -1328,8 +1324,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 280.0996000005398,
-        "latency_ms_p95": 280.0996000005398
+        "latency_ms_p50": 270.256599993445,
+        "latency_ms_p95": 270.256599993445
       },
       {
         "query_id": "q021",
@@ -1348,8 +1344,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 281.2826000008499,
-        "latency_ms_p95": 281.2826000008499
+        "latency_ms_p50": 271.8901999905938,
+        "latency_ms_p95": 271.8901999905938
       },
       {
         "query_id": "q021",
@@ -1368,8 +1364,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 1.0789999942062423,
-        "latency_ms_p95": 1.0789999942062423
+        "latency_ms_p50": 1.3401000032899901,
+        "latency_ms_p95": 1.3401000032899901
       },
       {
         "query_id": "q021",
@@ -1388,8 +1384,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 292.4888999987161,
-        "latency_ms_p95": 292.4888999987161
+        "latency_ms_p50": 276.138399989577,
+        "latency_ms_p95": 276.138399989577
       },
       {
         "query_id": "q022",
@@ -1408,8 +1404,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 285.022600000957,
-        "latency_ms_p95": 285.022600000957
+        "latency_ms_p50": 274.9885999946855,
+        "latency_ms_p95": 274.9885999946855
       },
       {
         "query_id": "q022",
@@ -1428,8 +1424,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 1.1986000026809052,
-        "latency_ms_p95": 1.1986000026809052
+        "latency_ms_p50": 1.218299992615357,
+        "latency_ms_p95": 1.218299992615357
       },
       {
         "query_id": "q022",
@@ -1448,8 +1444,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 283.07029999268707,
-        "latency_ms_p95": 283.07029999268707
+        "latency_ms_p50": 262.41660000232514,
+        "latency_ms_p95": 262.41660000232514
       },
       {
         "query_id": "q023",
@@ -1468,8 +1464,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.5,
-        "latency_ms_p50": 307.0919000019785,
-        "latency_ms_p95": 307.0919000019785
+        "latency_ms_p50": 265.42609999887645,
+        "latency_ms_p95": 265.42609999887645
       },
       {
         "query_id": "q023",
@@ -1488,8 +1484,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.16666666666666666,
-        "latency_ms_p50": 1.175199999124743,
-        "latency_ms_p95": 1.175199999124743
+        "latency_ms_p50": 1.1285000073257834,
+        "latency_ms_p95": 1.1285000073257834
       },
       {
         "query_id": "q023",
@@ -1508,8 +1504,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.3333333333333333,
-        "latency_ms_p50": 282.97400000155903,
-        "latency_ms_p95": 282.97400000155903
+        "latency_ms_p50": 291.13019999931566,
+        "latency_ms_p95": 291.13019999931566
       },
       {
         "query_id": "q024",
@@ -1528,8 +1524,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.25,
-        "latency_ms_p50": 262.34700001077726,
-        "latency_ms_p95": 262.34700001077726
+        "latency_ms_p50": 246.84599999454804,
+        "latency_ms_p95": 246.84599999454804
       },
       {
         "query_id": "q024",
@@ -1548,8 +1544,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 1.1592999944696203,
-        "latency_ms_p95": 1.1592999944696203
+        "latency_ms_p50": 1.1310999980196357,
+        "latency_ms_p95": 1.1310999980196357
       },
       {
         "query_id": "q024",
@@ -1568,8 +1564,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 261.6023000009591,
-        "latency_ms_p95": 261.6023000009591
+        "latency_ms_p50": 247.4132999923313,
+        "latency_ms_p95": 247.4132999923313
       },
       {
         "query_id": "q025",
@@ -1588,8 +1584,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 323.20420000178274,
-        "latency_ms_p95": 323.20420000178274
+        "latency_ms_p50": 278.25790000497364,
+        "latency_ms_p95": 278.25790000497364
       },
       {
         "query_id": "q025",
@@ -1608,8 +1604,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 1.3060000055702403,
-        "latency_ms_p95": 1.3060000055702403
+        "latency_ms_p50": 1.2026000040350482,
+        "latency_ms_p95": 1.2026000040350482
       },
       {
         "query_id": "q025",
@@ -1628,8 +1624,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.25,
-        "latency_ms_p50": 307.72240000078455,
-        "latency_ms_p95": 307.72240000078455
+        "latency_ms_p50": 298.67940000258386,
+        "latency_ms_p95": 298.67940000258386
       },
       {
         "query_id": "q026",
@@ -1648,8 +1644,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 292.94539999682456,
-        "latency_ms_p95": 292.94539999682456
+        "latency_ms_p50": 249.6174000116298,
+        "latency_ms_p95": 249.6174000116298
       },
       {
         "query_id": "q026",
@@ -1668,8 +1664,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 1.618499998585321,
-        "latency_ms_p95": 1.618499998585321
+        "latency_ms_p50": 1.1240000021643937,
+        "latency_ms_p95": 1.1240000021643937
       },
       {
         "query_id": "q026",
@@ -1688,8 +1684,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 306.40929999935906,
-        "latency_ms_p95": 306.40929999935906
+        "latency_ms_p50": 249.31899999501184,
+        "latency_ms_p95": 249.31899999501184
       },
       {
         "query_id": "q027",
@@ -1708,8 +1704,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 338.8344999984838,
-        "latency_ms_p95": 338.8344999984838
+        "latency_ms_p50": 284.3245999974897,
+        "latency_ms_p95": 284.3245999974897
       },
       {
         "query_id": "q027",
@@ -1728,8 +1724,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 8.55839998985175,
-        "latency_ms_p95": 8.55839998985175
+        "latency_ms_p50": 7.2176999965449795,
+        "latency_ms_p95": 7.2176999965449795
       },
       {
         "query_id": "q027",
@@ -1748,8 +1744,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 374.645200005034,
-        "latency_ms_p95": 374.645200005034
+        "latency_ms_p50": 270.49610001267865,
+        "latency_ms_p95": 270.49610001267865
       },
       {
         "query_id": "q028",
@@ -1768,8 +1764,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 306.7261999967741,
-        "latency_ms_p95": 306.7261999967741
+        "latency_ms_p50": 285.2861999999732,
+        "latency_ms_p95": 285.2861999999732
       },
       {
         "query_id": "q028",
@@ -1788,8 +1784,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 7.237800004077144,
-        "latency_ms_p95": 7.237800004077144
+        "latency_ms_p50": 7.284899998921901,
+        "latency_ms_p95": 7.284899998921901
       },
       {
         "query_id": "q028",
@@ -1808,8 +1804,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 328.03750000311993,
-        "latency_ms_p95": 328.03750000311993
+        "latency_ms_p50": 290.3936000075191,
+        "latency_ms_p95": 290.3936000075191
       },
       {
         "query_id": "q029",
@@ -1828,8 +1824,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 314.67209999391343,
-        "latency_ms_p95": 314.67209999391343
+        "latency_ms_p50": 251.43869999737944,
+        "latency_ms_p95": 251.43869999737944
       },
       {
         "query_id": "q029",
@@ -1848,8 +1844,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 7.505299989134073,
-        "latency_ms_p95": 7.505299989134073
+        "latency_ms_p50": 7.23469999502413,
+        "latency_ms_p95": 7.23469999502413
       },
       {
         "query_id": "q029",
@@ -1868,8 +1864,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 318.7634999922011,
-        "latency_ms_p95": 318.7634999922011
+        "latency_ms_p50": 281.967100003385,
+        "latency_ms_p95": 281.967100003385
       },
       {
         "query_id": "q030",
@@ -1888,8 +1884,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 305.41709999670275,
-        "latency_ms_p95": 305.41709999670275
+        "latency_ms_p50": 287.3002999986056,
+        "latency_ms_p95": 287.3002999986056
       },
       {
         "query_id": "q030",
@@ -1908,8 +1904,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 0.999800002318807,
-        "latency_ms_p95": 0.999800002318807
+        "latency_ms_p50": 1.1541999992914498,
+        "latency_ms_p95": 1.1541999992914498
       },
       {
         "query_id": "q030",
@@ -1928,8 +1924,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 280.5427000130294,
-        "latency_ms_p95": 280.5427000130294
+        "latency_ms_p50": 273.19599999464117,
+        "latency_ms_p95": 273.19599999464117
       },
       {
         "query_id": "g01_001",
@@ -1948,8 +1944,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.14285714285714285,
-        "latency_ms_p50": 283.46760000567883,
-        "latency_ms_p95": 283.46760000567883
+        "latency_ms_p50": 301.0820000054082,
+        "latency_ms_p95": 301.0820000054082
       },
       {
         "query_id": "g01_001",
@@ -1968,8 +1964,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.16666666666666666,
-        "latency_ms_p50": 10.36450000538025,
-        "latency_ms_p95": 10.36450000538025
+        "latency_ms_p50": 8.604200003901497,
+        "latency_ms_p95": 8.604200003901497
       },
       {
         "query_id": "g01_001",
@@ -1988,8 +1984,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.16666666666666666,
-        "latency_ms_p50": 308.9168000005884,
-        "latency_ms_p95": 308.9168000005884
+        "latency_ms_p50": 304.1416000050958,
+        "latency_ms_p95": 304.1416000050958
       },
       {
         "query_id": "g01_002",
@@ -2008,8 +2004,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 321.9989000062924,
-        "latency_ms_p95": 321.9989000062924
+        "latency_ms_p50": 360.28819999773987,
+        "latency_ms_p95": 360.28819999773987
       },
       {
         "query_id": "g01_002",
@@ -2028,8 +2024,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.14285714285714285,
-        "latency_ms_p50": 7.760899999993853,
-        "latency_ms_p95": 7.760899999993853
+        "latency_ms_p50": 9.149400008027442,
+        "latency_ms_p95": 9.149400008027442
       },
       {
         "query_id": "g01_002",
@@ -2048,8 +2044,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 307.3573000001488,
-        "latency_ms_p95": 307.3573000001488
+        "latency_ms_p50": 352.2977999964496,
+        "latency_ms_p95": 352.2977999964496
       },
       {
         "query_id": "g01_003",
@@ -2068,8 +2064,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 326.3268999871798,
-        "latency_ms_p95": 326.3268999871798
+        "latency_ms_p50": 329.12679998844396,
+        "latency_ms_p95": 329.12679998844396
       },
       {
         "query_id": "g01_003",
@@ -2088,8 +2084,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 7.132900005672127,
-        "latency_ms_p95": 7.132900005672127
+        "latency_ms_p50": 8.733199996640906,
+        "latency_ms_p95": 8.733199996640906
       },
       {
         "query_id": "g01_003",
@@ -2108,8 +2104,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.2,
-        "latency_ms_p50": 309.20489999698475,
-        "latency_ms_p95": 309.20489999698475
+        "latency_ms_p50": 328.38510000146925,
+        "latency_ms_p95": 328.38510000146925
       },
       {
         "query_id": "g01_004",
@@ -2128,8 +2124,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 279.54579998913687,
-        "latency_ms_p95": 279.54579998913687
+        "latency_ms_p50": 304.6275999950012,
+        "latency_ms_p95": 304.6275999950012
       },
       {
         "query_id": "g01_004",
@@ -2148,8 +2144,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 7.127399992896244,
-        "latency_ms_p95": 7.127399992896244
+        "latency_ms_p50": 8.095999990473501,
+        "latency_ms_p95": 8.095999990473501
       },
       {
         "query_id": "g01_004",
@@ -2168,8 +2164,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 296.7422999936389,
-        "latency_ms_p95": 296.7422999936389
+        "latency_ms_p50": 293.83309998956975,
+        "latency_ms_p95": 293.83309998956975
       },
       {
         "query_id": "g01_005",
@@ -2188,8 +2184,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 328.5747999907471,
-        "latency_ms_p95": 328.5747999907471
+        "latency_ms_p50": 308.77429999236483,
+        "latency_ms_p95": 308.77429999236483
       },
       {
         "query_id": "g01_005",
@@ -2208,8 +2204,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 8.263999989139847,
-        "latency_ms_p95": 8.263999989139847
+        "latency_ms_p50": 7.429799996316433,
+        "latency_ms_p95": 7.429799996316433
       },
       {
         "query_id": "g01_005",
@@ -2228,8 +2224,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 309.4298000069102,
-        "latency_ms_p95": 309.4298000069102
+        "latency_ms_p50": 289.59000000031665,
+        "latency_ms_p95": 289.59000000031665
       },
       {
         "query_id": "g01_006",
@@ -2248,8 +2244,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.5,
-        "latency_ms_p50": 316.41010000021197,
-        "latency_ms_p95": 316.41010000021197
+        "latency_ms_p50": 306.9629999954486,
+        "latency_ms_p95": 306.9629999954486
       },
       {
         "query_id": "g01_006",
@@ -2268,8 +2264,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.5,
-        "latency_ms_p50": 7.894700000179,
-        "latency_ms_p95": 7.894700000179
+        "latency_ms_p50": 7.566700005554594,
+        "latency_ms_p95": 7.566700005554594
       },
       {
         "query_id": "g01_006",
@@ -2288,8 +2284,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.5,
-        "latency_ms_p50": 346.34420000656974,
-        "latency_ms_p95": 346.34420000656974
+        "latency_ms_p50": 297.87779999605846,
+        "latency_ms_p95": 297.87779999605846
       },
       {
         "query_id": "g01_007",
@@ -2308,8 +2304,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 306.1180999939097,
-        "latency_ms_p95": 306.1180999939097
+        "latency_ms_p50": 324.0650000079768,
+        "latency_ms_p95": 324.0650000079768
       },
       {
         "query_id": "g01_007",
@@ -2328,8 +2324,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.1111111111111111,
-        "latency_ms_p50": 7.5739000021712855,
-        "latency_ms_p95": 7.5739000021712855
+        "latency_ms_p50": 7.207000002381392,
+        "latency_ms_p95": 7.207000002381392
       },
       {
         "query_id": "g01_007",
@@ -2348,8 +2344,8 @@
         ],
         "hit_at_k": false,
         "reciprocal_rank_at_10": 0.0,
-        "latency_ms_p50": 309.0890000021318,
-        "latency_ms_p95": 309.0890000021318
+        "latency_ms_p50": 307.0586999965599,
+        "latency_ms_p95": 307.0586999965599
       },
       {
         "query_id": "g01_008",
@@ -2368,8 +2364,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 347.3362999939127,
-        "latency_ms_p95": 347.3362999939127
+        "latency_ms_p50": 310.54540000332054,
+        "latency_ms_p95": 310.54540000332054
       },
       {
         "query_id": "g01_008",
@@ -2388,8 +2384,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 0.5,
-        "latency_ms_p50": 7.905799997388385,
-        "latency_ms_p95": 7.905799997388385
+        "latency_ms_p50": 7.812900003045797,
+        "latency_ms_p95": 7.812900003045797
       },
       {
         "query_id": "g01_008",
@@ -2408,8 +2404,8 @@
         ],
         "hit_at_k": true,
         "reciprocal_rank_at_10": 1.0,
-        "latency_ms_p50": 318.2142000005115,
-        "latency_ms_p95": 318.2142000005115
+        "latency_ms_p50": 312.4982000008458,
+        "latency_ms_p95": 312.4982000008458
       },
       {
         "query_id": "g01_009",
@@ -2428,8 +2424,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 285.290999992867,
-        "latency_ms_p95": 285.290999992867
+        "latency_ms_p50": 285.52969999145716,
+        "latency_ms_p95": 285.52969999145716
       },
       {
         "query_id": "g01_009",
@@ -2448,8 +2444,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 9.477800005697645,
-        "latency_ms_p95": 9.477800005697645
+        "latency_ms_p50": 7.419000001391396,
+        "latency_ms_p95": 7.419000001391396
       },
       {
         "query_id": "g01_009",
@@ -2468,8 +2464,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 294.32839999208227,
-        "latency_ms_p95": 294.32839999208227
+        "latency_ms_p50": 271.09229999769013,
+        "latency_ms_p95": 271.09229999769013
       },
       {
         "query_id": "g01_010",
@@ -2488,8 +2484,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 308.85589998797514,
-        "latency_ms_p95": 308.85589998797514
+        "latency_ms_p50": 262.98259999020956,
+        "latency_ms_p95": 262.98259999020956
       },
       {
         "query_id": "g01_010",
@@ -2508,8 +2504,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 8.243299991590902,
-        "latency_ms_p95": 8.243299991590902
+        "latency_ms_p50": 6.251400001929142,
+        "latency_ms_p95": 6.251400001929142
       },
       {
         "query_id": "g01_010",
@@ -2528,8 +2524,8 @@
         ],
         "hit_at_k": null,
         "reciprocal_rank_at_10": null,
-        "latency_ms_p50": 283.44909999577794,
-        "latency_ms_p95": 283.44909999577794
+        "latency_ms_p50": 279.26640000077896,
+        "latency_ms_p95": 279.26640000077896
       }
     ]
   },
@@ -3969,12 +3965,12 @@
     ]
   },
   "tests": {
-    "command": "D:\\LegalDocAi\\.venv\\Scripts\\python.exe -m pytest backend/tests tests -q",
-    "exit_code": 0,
-    "passed": 148,
-    "failed": 0,
+    "command": "C:\\Users\\anime\\AppData\\Local\\pypoetry\\Cache\\virtualenvs\\legaldocai-Q4Q1JmLv-py3.13\\Scripts\\python.exe -m pytest backend/tests tests -q",
+    "exit_code": 1,
+    "passed": 146,
+    "failed": 2,
     "errors": 0,
     "skipped": 2,
-    "output_tail": "..................................................................ss.... [ 48%]\n........................................................................ [ 96%]\n......                                                                   [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\chromadb\\telemetry\\opentelemetry\\__init__.py:128\n  D:\\LegalDocAi\\.venv\\Lib\\site-packages\\chromadb\\telemetry\\opentelemetry\\__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(f):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n148 passed, 2 skipped, 1 warning in 145.95s (0:02:25)"
+    "output_tail": "..................................................................ss.... [ 48%]\n....................................................F..F................ [ 96%]\n......                                                                   [100%]\n================================== FAILURES ===================================\n____________________ test_evaluator_requires_groq_api_key _____________________\n\n    def test_evaluator_requires_groq_api_key():\n        evaluator = LLMRiskEvaluator(api_key=\"\")\n        evaluator.client = None\n>       with pytest.raises(RiskEvaluationError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE RiskEvaluationError\n\nbackend\\tests\\test_risk_evaluator.py:10: Failed\n---------------------------- Captured stderr call -----------------------------\n{\"timestamp\": \"2026-12-11T17:40:19.228910+00:00\", \"level\": \"INFO\", \"logger\": \"httpx\", \"message\": \"HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \\\"HTTP/1.1 200 OK\\\"\"}\n------------------------------ Captured log call ------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\"\n______________ test_risk_evaluation_requires_configured_provider ______________\n\n    def test_risk_evaluation_requires_configured_provider():\n        evaluator = LLMRiskEvaluator(api_key=\"\")\n        evaluator.client = None\n>       with pytest.raises(RiskEvaluationError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE RiskEvaluationError\n\nbackend\\tests\\test_risk_scorer.py:21: Failed\n---------------------------- Captured stderr call -----------------------------\n{\"timestamp\": \"2026-12-11T17:40:20.767511+00:00\", \"level\": \"INFO\", \"logger\": \"httpx\", \"message\": \"HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \\\"HTTP/1.1 200 OK\\\"\"}\n------------------------------ Captured log call ------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\"\n=========================== short test summary info ===========================\nFAILED backend/tests/test_risk_evaluator.py::test_evaluator_requires_groq_api_key\nFAILED backend/tests/test_risk_scorer.py::test_risk_evaluation_requires_configured_provider\n2 failed, 146 passed, 2 skipped in 150.31s (0:02:30)"
   }
 }
