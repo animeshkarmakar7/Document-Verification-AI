@@ -59,7 +59,7 @@ class LLMRiskEvaluator:
         model_name: str | None = None,
         router: LLMRouter | None = None,
     ):
-        self.api_key = api_key or settings.GROQ_API_KEY
+        self.api_key = api_key if api_key is not None else settings.GROQ_API_KEY
         self.model_name = model_name or settings.GROQ_MODEL
         self.router = router or LLMRouter(
             groq_api_key=self.api_key,
