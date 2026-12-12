@@ -34,3 +34,22 @@ def test_empty_batch_returns_empty():
     explainer = LLMExplainer(api_key="")
     explainer.client = None
     assert explainer.explain_batch([]) == []
+
+
+def test_document_summary_accepts_omitted_empty_category_lists():
+    explainer = LLMExplainer(api_key="mock_key")
+    explainer.client = MagicMock()
+    explainer.client.chat.completions.create.return_value.choices[0].message.content = (
+        '{"executive_summary":"The lease sets the parties and term.",'
+        '"key_points":[],"important_dates_fees":[]}'
+    )
+    result = explainer.generate_document_summary([
+        InputClauseToExplain(
+            clause_id="c1", category="OTHER",
+            text="This lease agreement sets the parties and term.",
+            source_start=0, source_end=48,
+        )
+    ])
+    assert result.executive_summary == "The lease sets the parties and term."
+    assert result.user_obligations == []
+    assert result.user_rights == []

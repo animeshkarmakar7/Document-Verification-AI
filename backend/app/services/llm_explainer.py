@@ -49,10 +49,10 @@ class DocumentSummaryOutput(BaseModel):
 
 class DocumentSummaryBatchOutput(BaseModel):
     executive_summary: str = ""
-    key_points: list[VerifiedSummaryItem]
-    important_dates_fees: list[VerifiedSummaryItem]
-    user_obligations: list[VerifiedSummaryItem]
-    user_rights: list[VerifiedSummaryItem]
+    key_points: list[VerifiedSummaryItem] = Field(default_factory=list)
+    important_dates_fees: list[VerifiedSummaryItem] = Field(default_factory=list)
+    user_obligations: list[VerifiedSummaryItem] = Field(default_factory=list)
+    user_rights: list[VerifiedSummaryItem] = Field(default_factory=list)
 
 
 @dataclass
