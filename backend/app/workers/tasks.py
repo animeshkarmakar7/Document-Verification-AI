@@ -5,8 +5,6 @@ from app.repositories.document_repository import DocumentRepository
 from app.repositories.ingestion_repository import IngestionRepository
 from app.services.ingestion_worker_service import IngestionWorkerService
 from app.services.kafka_service import KafkaEventPublisher
-from app.services.page_shard_processor import PageShardProcessor
-from app.services.vector_store_service import VectorStoreService
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -55,13 +53,9 @@ def process_page_shard(self, document_id: str, shard_index: int) -> dict:
         shard.status = "processing"
         db.commit()
 
-        chunks = PageShardProcessor().extract_chunks(
-            document_id=document_id,
-            object_key=document.object_key,
-            shard=shard,
-            processing_pool=job.processing_pool if job is not None else "cpu",
-        )
-        indexed_count = VectorStoreService().index_extracted_chunks(chunks)
+        # Page shards are only a fan-in barrier. OCR and chunking happen once
+        # over the complete document after all shards finish, so clauses that
+        # continue across page boundaries remain intact before embedding.
 
         shard.status = "completed"
         if job is None:
@@ -79,7 +73,7 @@ def process_page_shard(self, document_id: str, shard_index: int) -> dict:
         # If all shards completed, trigger full document analysis pipeline
         if all_completed:
             logger.info(
-                "All shards completed for document; dispatching analyze_document",
+                "All page shards completed; dispatching full OCR, clause segmentation, and clause-aware indexing",
                 extra={"_document_id": document_id},
             )
             analyze_document.delay(document_id)
@@ -87,7 +81,7 @@ def process_page_shard(self, document_id: str, shard_index: int) -> dict:
         return {
             "document_id": document_id,
             "shard_index": shard_index,
-            "indexed_chunk_count": indexed_count,
+            "indexed_chunk_count": 0,
             "all_completed": all_completed,
         }
     except Exception as exc:
@@ -140,7 +134,7 @@ def analyze_document(self, document_id: str) -> dict:
         result = IngestionWorkerService(db=db).process_document(
             document_id=document_id,
             processing_pool="cpu",
-            skip_vector_index=True,
+            skip_vector_index=False,
         )
         logger.info(
             "Document analysis completed",
