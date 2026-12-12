@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
@@ -27,8 +28,11 @@ def test_enqueue_ingestion_kafka_failure_degrades_gracefully(mock_delay):
     mock_job.status = "queued"
     mock_ingestion_repo.create_job.return_value = mock_job
 
-    mock_event = MagicMock()
-    mock_event.payload = {"test": "data"}
+    mock_event = SimpleNamespace(
+        id="outbox-123", payload={"test": "data"}, attempt_count=0,
+        status="pending", next_attempt_at=None, last_attempt_at=None,
+        error_message=None,
+    )
     mock_ingestion_repo.create_outbox_event.return_value = mock_event
 
     mock_publisher = MagicMock()
@@ -54,6 +58,10 @@ def test_enqueue_ingestion_kafka_failure_degrades_gracefully(mock_delay):
     assert job is not None
     assert job.status == "queued"
     mock_publisher.publish.assert_called_once()
+    assert mock_event.status == "pending"
+    assert mock_event.attempt_count == 1
+    assert mock_event.next_attempt_at is not None
+    mock_delay.assert_not_called()
 
 
 def test_raw_upload_endpoint(client):

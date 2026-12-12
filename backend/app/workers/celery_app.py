@@ -36,4 +36,10 @@ celery_app.conf.update(
     task_track_started=True,
     broker_connection_retry_on_startup=True,
     result_expires=86_400,
+    beat_schedule={
+        "dispatch-pending-outbox-events": {
+            "task": "ingestion.dispatch_pending_outbox",
+            "schedule": 15.0,
+        },
+    },
 )

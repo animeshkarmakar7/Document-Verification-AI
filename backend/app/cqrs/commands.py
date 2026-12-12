@@ -1,7 +1,7 @@
 import logging
 import hashlib
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -114,28 +114,40 @@ class DocumentCommandHandler:
         )
         self.db.commit()
 
+        event.attempt_count += 1
+        event.last_attempt_at = datetime.now(UTC)
         try:
             self.event_publisher.publish(
                 topic=settings.KAFKA_DOCUMENT_INGEST_TOPIC,
                 key=document.id,
                 payload=event.payload,
             )
+        except Exception as kafka_err:
+            event.error_message = str(kafka_err)
+            if event.attempt_count >= settings.OUTBOX_MAX_ATTEMPTS:
+                event.status = "dead"
+                event.next_attempt_at = None
+                logger.error(
+                    "Initial outbox publish exhausted attempts; event marked dead: %s",
+                    kafka_err,
+                    extra={"_event": "outbox_event_dead", "_outbox_event_id": event.id},
+                )
+            else:
+                delay = min(
+                    settings.OUTBOX_BACKOFF_BASE_SECONDS * (2 ** (event.attempt_count - 1)),
+                    settings.OUTBOX_BACKOFF_MAX_SECONDS,
+                )
+                event.status = "pending"
+                event.next_attempt_at = datetime.now(UTC) + timedelta(seconds=delay)
+                logger.warning(
+                    "Kafka publish failed; event retained for bounded outbox retry: %s",
+                    kafka_err,
+                    extra={"_event": "outbox_event_retry_scheduled", "_outbox_event_id": event.id},
+                )
+            self.db.commit()
+        else:
             self.ingestion_repo.mark_outbox_published(event)
             self.db.commit()
-        except Exception as kafka_err:
-            logger.warning(
-                "Kafka broker unavailable or publish failed; falling back gracefully to Celery/background pipeline: %s",
-                kafka_err,
-            )
-            try:
-                from app.workers.tasks import analyze_document
-                analyze_document.delay(document.id)
-                logger.info("Dispatched analyze_document task directly to Celery for %s", document.id)
-            except Exception as celery_err:
-                logger.warning(
-                    "Celery worker also unavailable; event retained in outbox for asynchronous processing: %s",
-                    celery_err,
-                )
 
         return job
 

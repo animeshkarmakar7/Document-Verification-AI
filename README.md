@@ -1061,9 +1061,7 @@ The project contains several reliability mechanisms.
 
 ## Transactional outbox
 
-Ingestion state and the pending event are written into PostgreSQL through `OutboxEvent` before publication. This gives the architecture a durable record of the event that should be published.
-
-A hardened deployment should additionally run a dedicated outbox relay that periodically republishes pending events and marks them published after successful broker acknowledgement.
+Ingestion state and the pending event are written into PostgreSQL through `OutboxEvent` before publication. Failed Kafka publishes stay pending for the Celery Beat outbox dispatcher, which scans aged events every 15 seconds and marks them published after broker acknowledgement. Retries use exponential backoff, stop after five total publish attempts (including the initial upload attempt), and then mark the event `dead` with the last error. The dispatcher uses row locks with `SKIP LOCKED` so concurrent dispatch cycles do not select the same row.
 
 ## Celery retries
 
@@ -1402,6 +1400,11 @@ CELERY_RESULT_BACKEND              = Redis DB 2
 REDIS_URL                           = Redis DB 0
 KAFKA_DOCUMENT_INGEST_TOPIC        = doc.ingest.requested
 KAFKA_DLQ_TOPIC                     = pdf.page.shards.dlq
+OUTBOX_MIN_AGE_SECONDS              = 5
+OUTBOX_MAX_ATTEMPTS                 = 5
+OUTBOX_BACKOFF_BASE_SECONDS         = 5
+OUTBOX_BACKOFF_MAX_SECONDS          = 300
+OUTBOX_BATCH_SIZE                   = 100
 ```
 
 For production, these should be supplied through environment-specific secret/config management instead of committed credentials.
@@ -1425,7 +1428,7 @@ The architecture is intentionally structured so the next production upgrades can
 
 ## Priority 2 — ingestion reliability
 
-- implement a dedicated transactional-outbox relay
+- add monitoring and replay tooling for dead outbox events
 - add Kafka producer idempotence and production replication settings
 - add a true DLQ workflow with replay tooling
 - make shard completion transitions atomic and idempotent

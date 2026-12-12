@@ -12,6 +12,23 @@ from app.workers.celery_app import celery_app
 logger = logging.getLogger(__name__)
 
 
+@celery_app.task(name="ingestion.dispatch_pending_outbox")
+def dispatch_pending_outbox() -> dict[str, int]:
+    from app.services.outbox_dispatcher import OutboxDispatcher
+
+    db = SessionLocal()
+    try:
+        result = OutboxDispatcher().dispatch_pending(db)
+        logger.info("Outbox dispatch cycle finished", extra={"_event": "outbox_dispatch_completed", **result})
+        return result
+    except Exception:
+        db.rollback()
+        logger.exception("Outbox dispatch cycle failed", extra={"_event": "outbox_dispatch_failed"})
+        raise
+    finally:
+        db.close()
+
+
 @celery_app.task(
     bind=True,
     autoretry_for=(Exception,),

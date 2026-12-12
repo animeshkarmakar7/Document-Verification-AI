@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from app.models.ingestion import IngestionJob, OutboxEvent, PageShardStatus
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 
@@ -62,3 +62,26 @@ class IngestionRepository:
     def mark_outbox_published(self, event: OutboxEvent) -> None:
         event.status = "published"
         event.published_at = datetime.now(UTC)
+        event.next_attempt_at = None
+        event.error_message = None
+
+    def list_due_outbox_events(
+        self,
+        now: datetime,
+        older_than: datetime,
+        limit: int,
+    ) -> list[OutboxEvent]:
+        return list(self.db.scalars(
+            select(OutboxEvent)
+            .where(
+                OutboxEvent.status == "pending",
+                OutboxEvent.created_at <= older_than,
+                or_(
+                    OutboxEvent.next_attempt_at.is_(None),
+                    OutboxEvent.next_attempt_at <= now,
+                ),
+            )
+            .order_by(OutboxEvent.created_at, OutboxEvent.id)
+            .limit(limit)
+            .with_for_update(skip_locked=True)
+        ).all())

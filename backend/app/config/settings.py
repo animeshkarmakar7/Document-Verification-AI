@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     KAFKA_BOOTSTRAP_SERVERS: str = "localhost:9092"
     KAFKA_DOCUMENT_INGEST_TOPIC: str = "doc.ingest.requested"
     KAFKA_DLQ_TOPIC: str = "pdf.page.shards.dlq"
+    OUTBOX_MIN_AGE_SECONDS: int = 5
+    OUTBOX_MAX_ATTEMPTS: int = 5
+    OUTBOX_BACKOFF_BASE_SECONDS: int = 5
+    OUTBOX_BACKOFF_MAX_SECONDS: int = 300
+    OUTBOX_BATCH_SIZE: int = 100
     PDF_TEXT_PAGE_BATCH_SIZE: int = 25
     SCANNED_PDF_OCR_PAGE_BATCH_SIZE: int = 5
     PDF_SHARD_SIZE_PAGES: int = 50
