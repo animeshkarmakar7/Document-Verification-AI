@@ -180,8 +180,14 @@ class LLMExplainer:
             raise ExplanationError("GROQ_API_KEY is required for document summaries.")
 
         try:
-            chunks = [clauses[index : index + 3] for index in range(0, len(clauses), 3)]
+            # Three clauses per request caused dozens of serial provider calls
+            # on large documents and made the executive overview prone to rate
+            # limits. Ten matches the clause explanation batch size while
+            # keeping source quotes verifiable per input clause.
+            batch_size = 10
+            chunks = [clauses[index : index + batch_size] for index in range(0, len(clauses), batch_size)]
             results = []
+            failed_summary_batches = 0
             for chunk in chunks:
                 clause_payload = [
                     {
@@ -192,37 +198,89 @@ class LLMExplainer:
                     }
                     for clause in chunk
                 ]
-                result = self.router.generate_structured(
-                    prompt=(
-                        "Summarize only the legal clauses in this batch for a non-lawyer. "
-                        "Give a useful overview of these clauses, then extract key points, dates and fees, "
-                        "user obligations, and user rights. Every item must identify its clause_id and "
-                        "use an exact contiguous quote from that clause as verbatim_proof. Do not invent "
-                        "terms or generic boilerplate. Set source_location to Page N only when the "
-                        "supplied page_number is known; otherwise use Page unknown. Never infer a page. "
-                        "Use empty arrays when no "
-                        "supported item exists. Return only the requested JSON schema.\n"
-                        f"Clauses: {json.dumps(clause_payload, ensure_ascii=False)}"
-                    ),
-                    schema=DocumentSummaryBatchOutput,
-                    temperature=0.0,
+                prompt = (
+                    "Summarize only the supplied document clauses for a non-lawyer. "
+                    "The executive_summary field is required: write 1-2 concise sentences "
+                    "describing what this batch actually covers, even when no legal rights or "
+                    "obligations are stated. Then extract supported key points, dates and fees, "
+                    "user obligations, and user rights. Every item must identify its clause_id and "
+                    "use an exact contiguous quote from that clause as verbatim_proof. Do not invent "
+                    "terms or generic boilerplate. Set source_location to Page N only when the "
+                    "supplied page_number is known; otherwise use Page unknown. Never infer a page. "
+                    "Use empty arrays when no supported item exists. Return only the requested JSON schema.\n"
+                    f"Clauses: {json.dumps(clause_payload, ensure_ascii=False)}"
                 )
+                rate_limited = False
+                overview_retry_attempted = False
+                try:
+                    result = self.router.generate_structured(
+                        prompt=prompt,
+                        schema=DocumentSummaryBatchOutput,
+                        temperature=0.0,
+                    )
+                except Exception as first_error:
+                    error_text = str(first_error).casefold()
+                    rate_limited = any(marker in error_text for marker in ("429", "rate limit", "rate_limit"))
+                    if rate_limited:
+                        logger.warning("Summary generation was rate limited; using a source-derived outline.")
+                        remaining_batches = len(chunks) - len(results)
+                        results.extend(DocumentSummaryBatchOutput() for _ in range(remaining_batches))
+                        failed_summary_batches += remaining_batches
+                        break
+                    logger.warning("Summary batch returned invalid output; retrying once: %s", first_error)
+                    overview_retry_attempted = True
+                    try:
+                        result = self.router.generate_structured(
+                            prompt=(
+                                f"{prompt}\n\nRetry requirement: return valid JSON matching the schema. "
+                                "The executive_summary must contain 1-2 non-empty sentences."
+                            ),
+                            schema=DocumentSummaryBatchOutput,
+                            temperature=0.0,
+                        )
+                    except Exception as retry_error:
+                        logger.warning("Summary retry failed; retaining the source-derived fallback: %s", retry_error)
+                        result = DocumentSummaryBatchOutput()
+                if not result.executive_summary.strip() and not rate_limited and not overview_retry_attempted:
+                    logger.warning("Summary batch omitted executive_summary; retrying once with a direct completion instruction.")
+                    overview_retry_attempted = True
+                    try:
+                        result = self.router.generate_structured(
+                            prompt=(
+                                f"{prompt}\n\nThe previous response omitted executive_summary. "
+                                "Return a non-empty 1-2 sentence executive_summary based only on these clauses."
+                            ),
+                            schema=DocumentSummaryBatchOutput,
+                            temperature=0.0,
+                        )
+                    except Exception as retry_error:
+                        logger.warning("Summary overview retry failed; retaining the source-derived fallback: %s", retry_error)
+                        result = DocumentSummaryBatchOutput()
+                if not result.executive_summary.strip():
+                    failed_summary_batches += 1
                 results.append(result)
 
             clauses_by_id = {clause.clause_id: clause for clause in clauses}
             verified_items = {"key_points": [], "important_dates_fees": [], "user_obligations": [], "user_rights": []}
             seen_proofs = set()
+            rejected_summary_items = 0
             for field_name in verified_items:
                 for result in results:
                     for item in getattr(result, field_name):
                         source_clause = clauses_by_id.get(item.clause_id)
                         if source_clause is None:
-                            raise ExplanationError(f"Summary item references unknown clause '{item.clause_id}'.")
+                            rejected_summary_items += 1
+                            logger.warning("Omitting summary item for unknown clause %s.", item.clause_id)
+                            continue
                         if not item.verbatim_proof or item.verbatim_proof not in source_clause.text:
-                            raise ExplanationError(f"Summary evidence is not an exact quote from clause '{item.clause_id}'.")
+                            rejected_summary_items += 1
+                            logger.warning("Omitting summary item with non-matching source quote for clause %s.", item.clause_id)
+                            continue
                         expected_location = f"Page {source_clause.page_number}" if source_clause.page_number else "Page unknown"
                         if item.source_location != expected_location:
-                            raise ExplanationError(f"Summary item for clause '{item.clause_id}' has an invalid source location.")
+                            rejected_summary_items += 1
+                            logger.warning("Omitting summary item with invalid source location for clause %s.", item.clause_id)
+                            continue
                         proof_key = (item.clause_id, item.verbatim_proof.strip().casefold())
                         if proof_key in seen_proofs:
                             continue
@@ -230,9 +288,26 @@ class LLMExplainer:
                         verified_items[field_name].append(item)
 
             executive_summary = " ".join(result.executive_summary.strip() for result in results if result.executive_summary.strip())
-            if not executive_summary:
-                raise ExplanationError("The model returned no document overview.")
             first_nonempty = next((clause.text.strip() for clause in clauses if clause.text.strip()), "")
+            structural_fallback = not executive_summary
+            if structural_fallback:
+                section_labels = []
+                for clause in clauses:
+                    source_heading = clause.heading or next(
+                        (line.strip() for line in clause.text.splitlines() if line.strip()),
+                        "",
+                    )
+                    if source_heading and source_heading not in section_labels:
+                        section_labels.append(source_heading[:120])
+                    if len(section_labels) == 6:
+                        break
+                if section_labels:
+                    executive_summary = "Extracted sections: " + "; ".join(section_labels) + "."
+                else:
+                    executive_summary = (
+                        f"The document contains {len(clauses)} extracted clauses. "
+                        "A narrative overview was not returned; review the clause text and summaries below."
+                    )
             title = "Legal document"
             document_type = "Legal document"
             header = re.search(r"(?im)^\s*(?:title|agreement|contract)\s*:\s*(.+?)\s*$", first_nonempty)
@@ -251,6 +326,18 @@ class LLMExplainer:
             )
             detected = next((name for name, terms in document_patterns if any(term in normalized for term in terms)), None)
             summary_warnings = []
+            if structural_fallback:
+                summary_warnings.append(
+                    "The model did not return a narrative overview. The displayed overview is a source-derived outline."
+                )
+            if failed_summary_batches:
+                summary_warnings.append(
+                    f"The model failed to return valid structured data for {failed_summary_batches} clause batch(es); any listed items come only from batches that passed source-quote validation."
+                )
+            if rejected_summary_items:
+                summary_warnings.append(
+                    f"{rejected_summary_items} generated summary item(s) were omitted because their clause reference, quote, or source location did not match the document."
+                )
             if detected:
                 document_type = detected
                 if title == "Legal document":

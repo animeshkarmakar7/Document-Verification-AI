@@ -4,7 +4,7 @@ import json
 import logging
 from typing import Any, Type
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from app.config.settings import settings
 
@@ -103,8 +103,47 @@ class LLMRouter:
             if not content:
                 raise ValueError("Groq returned an empty structured response.")
             return schema.model_validate_json(content)
-        except Exception as exc:
-            raise LLMUnavailableError(f"Groq structured generation failed: {exc}") from exc
+        except Exception as first_error:
+            error_text = str(first_error).casefold()
+            malformed_output = (
+                isinstance(first_error, (ValidationError, ValueError))
+                or "json_validate_failed" in error_text
+                or "failed to validate json" in error_text
+            )
+            if not malformed_output:
+                raise LLMUnavailableError(
+                    f"Groq structured generation failed: {first_error}"
+                ) from first_error
+
+            logger.warning(
+                "Groq returned malformed structured output for %s; retrying once.",
+                schema.__name__,
+            )
+            retry_messages = list(messages)
+            retry_messages[-1] = {
+                "role": "user",
+                "content": (
+                    f"{structured_prompt}\n\n"
+                    "Retry: the previous response was not valid JSON for the schema. "
+                    "Return a complete JSON object with all required fields, correct types, "
+                    "and no markdown or surrounding text."
+                ),
+            }
+            try:
+                response = client.chat.completions.create(
+                    model=self._groq_model,
+                    messages=retry_messages,
+                    temperature=temperature,
+                    response_format={"type": "json_object"},
+                )
+                content = response.choices[0].message.content if response.choices else None
+                if not content:
+                    raise ValueError("Groq returned an empty structured response on retry.")
+                return schema.model_validate_json(content)
+            except Exception as retry_error:
+                raise LLMUnavailableError(
+                    f"Groq structured generation failed after one malformed-output retry: {retry_error}"
+                ) from retry_error
 
     def active_backend(self) -> str:
         if self.groq_client is not None:

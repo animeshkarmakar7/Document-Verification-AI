@@ -70,13 +70,16 @@ class APIError(RuntimeError):
 
 
 def api_request(method: str, path: str, *, json_payload=None, files=None):
+    # The first chat request may need to load the local embedding and reranking
+    # models. Keep the longer timeout scoped to chat; other API calls stay fast.
+    timeout = 600 if path.rstrip("/").endswith("/chat") else 180
     try:
         response = requests.request(
             method,
             f"{API_BASE_URL}/{path.lstrip('/')}",
             json=json_payload,
             files=files,
-            timeout=180,
+            timeout=timeout,
         )
     except requests.RequestException as exc:
         raise APIError(f"Could not reach the document service: {exc}") from exc
@@ -362,7 +365,7 @@ if current_view == "Overview":
     st.subheader("Executive overview")
     cached_summary = st.session_state.summary_cache.get(document_id)
     if not cached_summary:
-        st.write("Generate a concise summary from the extracted clauses. This makes an LLM request and is kept in this browser session.")
+        st.write("Generate a source-grounded overview from the extracted clauses. Successful summaries are cached for this browser session and backend process.")
         if st.button("Generate executive summary", type="primary", disabled=not pipeline.get("clause_count")):
             with st.spinner("Preparing a source-grounded summary…"):
                 try:
@@ -416,20 +419,41 @@ elif current_view == "Clauses":
                 if matches_query and matches_category:
                     visible.append((clause, category))
             st.caption(f"Showing {len(visible)} of {clause_response.get('total', len(clauses))} clauses")
+            if visible and not explanations and status_value == "RISK_SCORED":
+                st.info("Clause summaries have not been generated for this document yet.")
+                if st.button("Generate summaries for these clauses", type="primary", key="generate_clause_summaries"):
+                    with st.spinner("Writing source-grounded summaries for each clause…"):
+                        try:
+                            post(f"commands/documents/{document_id}/explain")
+                            st.session_state.stage_errors.pop(document_id, None)
+                            st.rerun()
+                        except Exception as exc:
+                            st.session_state.stage_errors[document_id] = str(exc)
+                            render_api_error(exc, title="Clause summaries could not be generated")
+
+            # Keep source order inside category sections so related legal terms
+            # are reviewed together without losing their position in the source.
+            by_category = {}
             for clause, category in visible:
-                clause_id = clause["clause_id"]
-                span = clause.get("source_text_span") or {}
-                heading = clause.get("heading") or clause_id
-                with st.expander(f"Clause {clause.get('order_index', '—')}  ·  {category}"):
-                    st.write(heading)
-                    st.caption(f"Source text span {span.get('start', '—')}–{span.get('end', '—')} · {clause_id}")
-                    render_source(clause.get("text", ""))
+                by_category.setdefault(category, []).append(clause)
+            for category, category_clauses in by_category.items():
+                st.markdown(f"### {human_status(category)}")
+                for clause in category_clauses:
+                    clause_id = clause["clause_id"]
+                    span = clause.get("source_text_span") or {}
+                    heading = clause.get("heading") or f"Clause {clause.get('order_index', '—')}"
+                    st.markdown(f"#### {heading}")
+                    st.caption(f"Type: {human_status(category)} · Source span {span.get('start', '—')}–{span.get('end', '—')} · {clause_id}")
+                    with st.expander("View source clause"):
+                        render_source(clause.get("text", ""))
                     explanation = explanations.get(clause_id)
+                    st.markdown("**Plain-language clause summary**")
                     if explanation:
-                        st.markdown("**Plain-language explanation**")
-                        st.write(explanation.get("plain_summary", ""))
+                        st.write(explanation.get("plain_summary", "Summary unavailable."))
                         if not explanation.get("is_grounded") or float(explanation.get("confidence") or 0) < 0.65:
                             st.warning("This explanation has limited grounding confidence. Use the source clause as the authority.")
+                    else:
+                        st.caption("No saved summary is available for this clause yet.")
     except Exception as exc:
         render_api_error(exc, title="Clauses could not be loaded")
 

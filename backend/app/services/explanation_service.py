@@ -1,4 +1,9 @@
 import logging
+import copy
+import hashlib
+import json
+from collections import OrderedDict
+from threading import RLock
 
 from app.models.enums import DocumentStatus
 from app.models.explanation import ClauseExplanation
@@ -16,6 +21,9 @@ from app.services.llm_explainer import (
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
+_SUMMARY_CACHE_MAX_ENTRIES = 32
+_summary_cache: OrderedDict[tuple[str, str], dict] = OrderedDict()
+_summary_cache_lock = RLock()
 
 
 def _val(x) -> str:
@@ -206,11 +214,51 @@ class ExplanationService:
         clauses = self.clause_repo.list_by_document(document_id)
         classifications = self.class_repo.list_by_document(document_id)
         class_map = {c.clause_pk: _val(c.category) for c in classifications}
-
         ocr_res = self.ocr_repo.get_by_document_id(document_id)
+        layout = ocr_res.layout if ocr_res and ocr_res.layout else {}
+        page_map = layout.get("page_offsets", [])
+        if page_map:
+            page_fingerprint = [
+                (page.get("source_start"), page.get("source_end"), page.get("page_number"))
+                for page in page_map
+            ]
+        else:
+            page_fingerprint = [
+                (page.get("page_number", 1), len(page.get("text", "")))
+                for page in layout.get("pages", [])
+            ]
+
+        # Cache by the actual clause and category content. A re-segmentation or
+        # re-classification produces a different key and naturally invalidates
+        # the previous overview without another database table.
+        cache_payload = [
+            (
+                clause.clause_id,
+                clause.text,
+                class_map.get(clause.id, "OTHER"),
+                clause.source_start,
+                clause.source_end,
+            )
+            for clause in clauses
+        ]
+        cache_key = (
+            document_id,
+            hashlib.sha256(
+                json.dumps(
+                    {"clauses": cache_payload, "page_map": page_fingerprint},
+                    ensure_ascii=False,
+                ).encode("utf-8")
+            ).hexdigest(),
+        )
+        with _summary_cache_lock:
+            cached = _summary_cache.get(cache_key)
+            if cached is not None:
+                _summary_cache.move_to_end(cache_key)
+                return copy.deepcopy(cached)
+
         page_offsets: list[tuple[int, int, int]] = []  # (start_char, end_char, page_num)
-        if ocr_res and ocr_res.layout and "pages" in ocr_res.layout:
-            stored_offsets = ocr_res.layout.get("page_offsets", [])
+        if layout and "pages" in layout:
+            stored_offsets = layout.get("page_offsets", [])
             if stored_offsets:
                 page_offsets = [
                     (int(page["source_start"]), int(page["source_end"]), int(page["page_number"]))
@@ -218,7 +266,7 @@ class ExplanationService:
                 ]
             else:
                 curr_pos = 0
-                for page in ocr_res.layout["pages"]:
+                for page in layout["pages"]:
                     page_number = page.get("page_number", 1)
                     page_text_length = len(page.get("text", ""))
                     page_offsets.append((curr_pos, curr_pos + page_text_length, page_number))
@@ -249,7 +297,7 @@ class ExplanationService:
             summary_output = self.explainer.generate_document_summary(inputs)
         except ExplanationError as exc:
             raise ExplanationGenerationError(str(exc)) from exc
-        return {
+        result = {
             "document_id": document_id,
             "original_filename": doc.original_filename,
             "title": summary_output.title,
@@ -262,5 +310,11 @@ class ExplanationService:
             "user_rights": [item.model_dump() for item in summary_output.user_rights],
             "total_clauses": len(clauses),
         }
+        with _summary_cache_lock:
+            _summary_cache[cache_key] = copy.deepcopy(result)
+            _summary_cache.move_to_end(cache_key)
+            while len(_summary_cache) > _SUMMARY_CACHE_MAX_ENTRIES:
+                _summary_cache.popitem(last=False)
+        return result
 
 
