@@ -1,0 +1,188 @@
+{
+  "source_artifact": "eval/results/results.json",
+  "generated_at": "2026-12-11T17:26:18.149923+00:00",
+  "environment": {
+    "python": "3.13.17",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD Ryzen 5 4600H with Radeon Graphics",
+    "cpu_count": 12,
+    "ram_gb": 15.36,
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce GTX 1650 Ti (PyTorch CUDA unavailable)",
+    "physical_gpus": [
+      "AMD Radeon(TM) Graphics",
+      "NVIDIA GeForce GTX 1650 Ti"
+    ],
+    "pytorch_cuda_available": false,
+    "embedding_model": "BAAI/bge-large-en-v1.5",
+    "embedding_query_instruction": "Represent this sentence for searching relevant passages:",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "chunk_size_chars": 1200,
+    "page_chunk_size_tokens": 900,
+    "page_chunk_overlap_tokens": 120,
+    "retrieval_candidate_k": 20,
+    "retrieval_final_k": 5,
+    "rrf_k": 60,
+    "random_seed": 42,
+    "gemini_model": "gemini-3.6-flash",
+    "package_versions": {
+      "torch": "2.13.0",
+      "sentence-transformers": "6.0.0",
+      "chromadb": "1.5.9",
+      "ragas": "0.4.4",
+      "pytest": "9.1.1",
+      "google-genai": "1.75.0",
+      "openai": "1.109.1",
+      "pytesseract": "0.3.13"
+    }
+  },
+  "steps": {
+    "dedup": {
+      "status": "measured",
+      "duration_seconds": 23.889491299996735
+    },
+    "sharding": {
+      "status": "measured",
+      "duration_seconds": 502.9666853999952
+    },
+    "retrieval": {
+      "status": "measured",
+      "duration_seconds": 79.59889909999038
+    },
+    "ragas": {
+      "status": "partial",
+      "duration_seconds": 78.71145650000835
+    },
+    "tests": {
+      "status": "measured",
+      "duration_seconds": 154.2040657000034
+    }
+  },
+  "dedup": {
+    "n_documents": 20,
+    "duplicate_uploads": 5,
+    "unique_content_count": 15,
+    "content_multiplicity": {
+      "1": 10,
+      "2": 5
+    },
+    "calls_off": 20,
+    "calls_on": 15,
+    "percent_reduction": 25.0,
+    "measurement": "actual SentenceTransformer.encode invocations counted by EmbeddingCounter",
+    "seed": 42
+  },
+  "sharding": {
+    "pdf": "D:\\LegalDocAi\\local_storage\\legal-documents\\documents\\raw\\5e0c7e4d-ec1e-4624-bda5-851ed3248dea.pdf",
+    "pages": 50,
+    "shard_pages": 10,
+    "workers": 4,
+    "runs_per_mode": 3,
+    "sequential_seconds": [
+      70.39789290000044,
+      72.33947009999247,
+      73.71688079999876
+    ],
+    "sharded_seconds": [
+      96.29878550001013,
+      94.87261360000412,
+      94.3496279999963
+    ],
+    "mean_sequential_seconds": 72.15141459999722,
+    "stddev_sequential_seconds": 1.6674662885325926,
+    "mean_sharded_seconds": 95.17367570000351,
+    "stddev_sharded_seconds": 1.0088520857921008,
+    "percent_improvement": -31.90826018816154,
+    "measurement_scope": "PDF page extraction + chunking + isolated Chroma indexing/embedding",
+    "worker_implementation": "local ProcessPoolExecutor; Kafka/Celery dispatch is not included"
+  },
+  "retrieval": {
+    "dataset": "D:\\LegalDocAi\\eval\\eval_questions.json",
+    "question_count": 40,
+    "answerable_question_count": 33,
+    "top_k": 5,
+    "mrr_k": 10,
+    "candidate_k": 20,
+    "rrf_k": 60,
+    "embedding_model": "BAAI/bge-large-en-v1.5",
+    "results": {
+      "dense_only": {
+        "hit_at_k": 0.30303030303030304,
+        "mrr_at_10": 0.2098845598845599,
+        "latency_ms_p50": 276.2067000003299,
+        "latency_ms_p95": 324.31809000700014,
+        "latency_samples": 40
+      },
+      "bm25_only": {
+        "hit_at_k": 0.30303030303030304,
+        "mrr_at_10": 0.22587782587782587,
+        "latency_ms_p50": 7.277499993506353,
+        "latency_ms_p95": 8.748914996976962,
+        "latency_samples": 40
+      },
+      "hybrid_rrf": {
+        "hit_at_k": 0.3939393939393939,
+        "mrr_at_10": 0.24393939393939393,
+        "latency_ms_p50": 279.3122000002768,
+        "latency_ms_p95": 324.1692850002437,
+        "latency_samples": 40
+      }
+    }
+  },
+  "ragas": {
+    "dataset": "D:\\LegalDocAi\\eval\\eval_questions.json",
+    "question_count": 40,
+    "eligible_answerable_count": 33,
+    "provider": "Google Gemini via its OpenAI-compatible API",
+    "judge_and_answer_model": "gemini-3.6-flash",
+    "answer_generation_scope": "Gemini generated answers from retrieved contexts in the evaluation runner; this is not RAGService.chat output.",
+    "production_rag_chat_model": "Groq (RAGService defaults to settings.GROQ_MODEL)",
+    "embedding_model": "BAAI/bge-large-en-v1.5",
+    "retry_policy": {
+      "max_attempts": 6,
+      "backoff_seconds": "1,2,4,8,16 seconds plus <1 second jitter; 60 second cap"
+    },
+    "cache": {
+      "path": "D:\\LegalDocAi\\eval\\results\\gemini_cache.sqlite3",
+      "cache_hits_this_run": 6
+    },
+    "quota_exhausted": true,
+    "quota_error": "RuntimeError: Gemini/RAGAS call failed after 6 attempts: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 16h55m20.998396186s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '60920s'}]}}]",
+    "quota_retry_after_seconds": 60920.998396186,
+    "metrics": {
+      "context_precision": {
+        "mean": 0.8874999999778125,
+        "scored_questions": 1,
+        "eligible_questions": 33,
+        "coverage": 0.030303030303030304
+      },
+      "context_recall": {
+        "mean": 1.0,
+        "scored_questions": 1,
+        "eligible_questions": 33,
+        "coverage": 0.030303030303030304
+      },
+      "faithfulness": {
+        "mean": 1.0,
+        "scored_questions": 1,
+        "eligible_questions": 33,
+        "coverage": 0.030303030303030304
+      },
+      "answer_relevancy": {
+        "mean": 0.8527591195842197,
+        "scored_questions": 1,
+        "eligible_questions": 33,
+        "coverage": 0.030303030303030304
+      }
+    }
+  },
+  "tests": {
+    "command": "C:\\Users\\anime\\AppData\\Local\\pypoetry\\Cache\\virtualenvs\\legaldocai-Q4Q1JmLv-py3.13\\Scripts\\python.exe -m pytest backend/tests tests -q",
+    "exit_code": 1,
+    "passed": 146,
+    "failed": 2,
+    "errors": 0,
+    "skipped": 2,
+    "output_tail": "..................................................................ss.... [ 48%]\n....................................................F..F................ [ 96%]\n......                                                                   [100%]\n================================== FAILURES ===================================\n____________________ test_evaluator_requires_groq_api_key _____________________\n\n    def test_evaluator_requires_groq_api_key():\n        evaluator = LLMRiskEvaluator(api_key=\"\")\n        evaluator.client = None\n>       with pytest.raises(RiskEvaluationError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE RiskEvaluationError\n\nbackend\\tests\\test_risk_evaluator.py:10: Failed\n---------------------------- Captured stderr call -----------------------------\n{\"timestamp\": \"2026-12-11T17:40:19.228910+00:00\", \"level\": \"INFO\", \"logger\": \"httpx\", \"message\": \"HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \\\"HTTP/1.1 200 OK\\\"\"}\n------------------------------ Captured log call ------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\"\n______________ test_risk_evaluation_requires_configured_provider ______________\n\n    def test_risk_evaluation_requires_configured_provider():\n        evaluator = LLMRiskEvaluator(api_key=\"\")\n        evaluator.client = None\n>       with pytest.raises(RiskEvaluationError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE RiskEvaluationError\n\nbackend\\tests\\test_risk_scorer.py:21: Failed\n---------------------------- Captured stderr call -----------------------------\n{\"timestamp\": \"2026-12-11T17:40:20.767511+00:00\", \"level\": \"INFO\", \"logger\": \"httpx\", \"message\": \"HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \\\"HTTP/1.1 200 OK\\\"\"}\n------------------------------ Captured log call ------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\"\n=========================== short test summary info ===========================\nFAILED backend/tests/test_risk_evaluator.py::test_evaluator_requires_groq_api_key\nFAILED backend/tests/test_risk_scorer.py::test_risk_evaluation_requires_configured_provider\n2 failed, 146 passed, 2 skipped in 150.31s (0:02:30)"
+  },
+  "artifact_note": "This is a compact projection of saved evaluation output, preserving measured values. Raw step JSON remains under eval/results/. Sharding discrepancy documented in AUDIT_REPORT.md."
+}
