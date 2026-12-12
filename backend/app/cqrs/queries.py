@@ -34,6 +34,9 @@ class DocumentQueryHandler:
             raise QueryNotFoundError(f"Document '{document_id}' not found")
         return document
 
+    def list_documents(self, limit: int = 50) -> list[Document]:
+        return self.document_repo.list_recent(limit=limit)
+
     def list_clauses(
         self,
         document_id: str,
@@ -121,6 +124,11 @@ class DocumentQueryHandler:
             "error_message": getattr(document, "error_message", None),
             "is_complete": is_complete,
             "is_failed": is_failed,
+            "job_status": job.status if job else None,
+            "job_error_message": job.error_message if job else None,
+            "total_shards": job.total_shards if job else None,
+            "completed_shards": job.completed_shards if job else None,
+            "failed_shards": job.failed_shards if job else None,
         }
 
     def get_suggested_questions(self, document_id: str) -> list[str]:

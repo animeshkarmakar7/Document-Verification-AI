@@ -57,3 +57,8 @@ class PipelineStatusResponse(BaseModel):
     error_message: str | None = None
     is_complete: bool = False
     is_failed: bool = False
+    job_status: str | None = None
+    job_error_message: str | None = None
+    total_shards: int | None = None
+    completed_shards: int | None = None
+    failed_shards: int | None = None

@@ -34,6 +34,14 @@ class DocumentRepository:
 
         return self.db.scalar(statement)
 
+    def list_recent(self, limit: int = 50) -> list[Document]:
+        statement = (
+            select(Document)
+            .order_by(Document.created_at.desc())
+            .limit(limit)
+        )
+        return list(self.db.scalars(statement).all())
+
     def create(
         self,
         document: Document,

@@ -1,8 +1,10 @@
+from datetime import datetime
 from typing import Annotated
 
 from app.api.dependencies import get_db
 from app.cqrs.queries import DocumentQueryHandler, QueryNotFoundError
 from app.models.classification import ClauseClassification
+from app.models.enums import DocumentStatus
 from app.schemas.chat import ChatHistoryResponse
 from app.schemas.classification import ClassificationListResponse, ClassificationResponse
 from app.schemas.clause import ClauseListResponse, ClauseResponse
@@ -32,6 +34,14 @@ class DocumentSearchResponse(BaseModel):
     results: list[SearchResultResponse]
 
 
+class DocumentLibraryItemResponse(BaseModel):
+    document_id: str
+    original_filename: str
+    status: DocumentStatus
+    file_size: int
+    created_at: datetime
+
+
 def _clause_response(clause) -> ClauseResponse:
     return ClauseResponse(
         clause_id=clause.clause_id,
@@ -44,6 +54,29 @@ def _clause_response(clause) -> ClauseResponse:
         },
         created_at=clause.created_at,
     )
+
+
+@router.get(
+    "/documents",
+    response_model=list[DocumentLibraryItemResponse],
+    status_code=status.HTTP_200_OK,
+)
+def list_documents_query(
+    db: Annotated[Session, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+):
+    handler = DocumentQueryHandler(db=db)
+    documents = handler.list_documents(limit=limit)
+    return [
+        DocumentLibraryItemResponse(
+            document_id=document.id,
+            original_filename=document.original_filename,
+            status=document.status,
+            file_size=document.file_size,
+            created_at=document.created_at,
+        )
+        for document in documents
+    ]
 
 
 @router.get(
