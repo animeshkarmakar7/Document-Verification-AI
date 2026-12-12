@@ -40,9 +40,13 @@ class IngestionJobPayload:
 def _build_producer():
     try:
         from kafka import KafkaProducer
-        from kafka.errors import NoBrokersAvailable
     except ImportError as exc:
         raise KafkaPublishError("kafka-python package is required for Kafka publishing.") from exc
+
+    try:
+        from kafka.errors import NoBrokersAvailable
+    except ImportError:
+        NoBrokersAvailable = None
 
     servers = settings.KAFKA_BOOTSTRAP_SERVERS
     logger.info("Initialising production Kafka producer", extra={"_bootstrap_servers": servers})
@@ -64,12 +68,12 @@ def _build_producer():
             delivery_timeout_ms=120_000,
             connections_max_idle_ms=540_000,
         )
-    except NoBrokersAvailable as exc:
-        raise KafkaHealthError(
-            f"Cannot connect to Kafka broker(s) at '{servers}'. "
-            "Verify Kafka is running and KAFKA_BOOTSTRAP_SERVERS is configured properly."
-        ) from exc
     except Exception as exc:
+        if NoBrokersAvailable is not None and isinstance(exc, NoBrokersAvailable):
+            raise KafkaHealthError(
+                f"Cannot connect to Kafka broker(s) at '{servers}'. "
+                "Verify Kafka is running and KAFKA_BOOTSTRAP_SERVERS is configured properly."
+            ) from exc
         raise KafkaPublishError(f"Failed to initialise Kafka producer: {exc}") from exc
 
     logger.info("Production Kafka producer successfully initialised", extra={"_bootstrap_servers": servers})
