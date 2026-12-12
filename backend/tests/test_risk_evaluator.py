@@ -6,6 +6,8 @@ import groq
 from app.config.settings import settings
 from app.models.enums import ClauseCategory, RiskLevel
 from app.services.risk_evaluator import (
+    ClauseRiskBatchOutput,
+    ClauseRiskItem,
     InputClauseToEvaluate,
     LLMRiskEvaluator,
     RiskEvaluationError,
@@ -49,6 +51,42 @@ def test_evaluator_groq_success():
     assert results[0].clause_id == "c1"
     assert results[0].risk_level == RiskLevel.LOW
     assert results[0].risk_score == 0.1
+
+
+def test_evaluator_retries_only_clauses_omitted_by_model():
+    clauses = [
+        InputClauseToEvaluate(
+            clause_id="c1", category=ClauseCategory.GOVERNING_LAW, text="Clause one"
+        ),
+        InputClauseToEvaluate(
+            clause_id="c2", category=ClauseCategory.TERMINATION_EXIT, text="Clause two"
+        ),
+    ]
+    first = ClauseRiskBatchOutput(evaluations=[
+        ClauseRiskItem(
+            clause_id="c1", risk_level=RiskLevel.LOW, risk_score=0.1,
+            risk_reason="Routine", flag_type="FAIR",
+        )
+    ])
+    second = ClauseRiskBatchOutput(evaluations=[
+        ClauseRiskItem(
+            clause_id="c2", risk_level=RiskLevel.MEDIUM, risk_score=0.5,
+            risk_reason="Requires review", flag_type="AMBIGUOUS",
+        )
+    ])
+    router = MagicMock()
+    router.groq_client = MagicMock()
+    router.generate_structured.side_effect = [first, second]
+    evaluator = LLMRiskEvaluator(api_key="mock_key", router=router)
+
+    results = evaluator.evaluate_batch(clauses)
+
+    assert [item.clause_id for item in results] == ["c1", "c2"]
+    assert [item.risk_level for item in results] == [RiskLevel.LOW, RiskLevel.MEDIUM]
+    assert router.generate_structured.call_count == 2
+    retry_prompt = router.generate_structured.call_args.kwargs["prompt"]
+    assert "Clause ID: c2" in retry_prompt
+    assert "Clause ID: c1" not in retry_prompt
 
 
 def test_evaluator_rejects_malformed_json():

@@ -8,6 +8,7 @@ from app.models.enums import ClauseCategory, RiskFlagType, RiskLevel
 from app.services.llm_router import LLMRouter
 
 logger = logging.getLogger(__name__)
+MAX_MISSING_CLAUSE_RETRIES = 2
 
 
 class RiskEvaluationError(Exception):
@@ -82,7 +83,7 @@ class LLMRiskEvaluator:
         if not self.client:
             raise RiskEvaluationError("GROQ_API_KEY is required for risk evaluation.")
 
-        prompt = (
+        prompt_prefix = (
             "You are an enterprise legal risk auditor analyzing contract clauses for fairness, liability, and compliance.\n"
             "For each clause, assign an enterprise risk category from:\n"
             "['OPERATIONAL', 'FINANCIAL', 'STRATEGIC', 'COMPLIANCE', 'REPUTATIONAL'].\n"
@@ -102,29 +103,66 @@ class LLMRiskEvaluator:
             "Return JSON object matching schema.\n\n"
             "Clauses to evaluate:\n"
         )
-        for c in clauses:
-            cat_str = c.category.value if hasattr(c.category, "value") else str(c.category)
-            prompt += f"--- Clause ID: {c.clause_id} | Type: {cat_str} ---\n{c.text}\n\n"
 
         try:
-            # If a mock client was explicitly injected (unit tests), isolate to it
-            batch = self.router.generate_structured(
-                prompt=prompt,
-                schema=ClauseRiskBatchOutput,
-                system="You are a legal risk compliance auditor. Return valid JSON matching requested schema.",
-                temperature=0.0,
-            )
+            evaluated_map: dict[str, ClauseRiskItem] = {}
+            remaining_clauses = clauses
 
-            evaluated_map = {item.clause_id: item for item in batch.evaluations}
-            expected_ids = {clause.clause_id for clause in clauses}
-            returned_ids = set(evaluated_map)
-            if returned_ids != expected_ids or len(batch.evaluations) != len(clauses):
-                missing_ids = sorted(expected_ids - returned_ids)
-                unexpected_ids = sorted(returned_ids - expected_ids)
-                raise RiskEvaluationError(
-                    f"Risk model response clause IDs did not match request; missing={missing_ids}, unexpected={unexpected_ids}."
+            for attempt in range(MAX_MISSING_CLAUSE_RETRIES + 1):
+                prompt = prompt_prefix
+                requested_ids = {clause.clause_id for clause in remaining_clauses}
+                for clause in remaining_clauses:
+                    cat_str = (
+                        clause.category.value
+                        if hasattr(clause.category, "value")
+                        else str(clause.category)
+                    )
+                    prompt += (
+                        f"--- Clause ID: {clause.clause_id} | Type: {cat_str} ---\n"
+                        f"{clause.text}\n\n"
+                    )
+
+                batch = self.router.generate_structured(
+                    prompt=prompt,
+                    schema=ClauseRiskBatchOutput,
+                    system="You are a legal risk compliance auditor. Return valid JSON matching requested schema.",
+                    temperature=0.0,
                 )
-            return [evaluated_map[clause.clause_id] for clause in clauses]
+
+                response_ids = [item.clause_id for item in batch.evaluations]
+                response_id_set = set(response_ids)
+                unexpected_ids = sorted(response_id_set - requested_ids)
+                duplicate_ids = sorted(
+                    clause_id for clause_id in response_id_set
+                    if response_ids.count(clause_id) > 1
+                )
+                if unexpected_ids or duplicate_ids:
+                    raise RiskEvaluationError(
+                        "Risk model response contained unexpected or duplicate clause IDs; "
+                        f"unexpected={unexpected_ids}, duplicates={duplicate_ids}."
+                    )
+
+                evaluated_map.update(
+                    (item.clause_id, item) for item in batch.evaluations
+                )
+                remaining_clauses = [
+                    clause for clause in remaining_clauses
+                    if clause.clause_id not in response_id_set
+                ]
+                if not remaining_clauses:
+                    return [evaluated_map[clause.clause_id] for clause in clauses]
+
+                missing_ids = [clause.clause_id for clause in remaining_clauses]
+                if attempt < MAX_MISSING_CLAUSE_RETRIES:
+                    logger.warning(
+                        "Risk model omitted clauses; retrying only missing clauses",
+                        extra={"missing_clause_ids": missing_ids, "retry": attempt + 1},
+                    )
+
+            raise RiskEvaluationError(
+                "Risk model response omitted clauses after targeted retries; "
+                f"missing={sorted(clause.clause_id for clause in remaining_clauses)}."
+            )
         except Exception as e:
             logger.warning(f"LLM risk evaluation failed: {e}")
             if isinstance(e, RiskEvaluationError):
