@@ -53,6 +53,7 @@ st.markdown(
     .brand { font-weight: 700; font-size: 1.25rem; color: var(--navy); }
     .brand-sub { font-size: .82rem; color: var(--muted); margin: .15rem 0 1rem; }
     .source-quote { background: #FFFFFF; border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 8px; padding: .9rem 1rem; color: #344054; font-family: 'Georgia', serif; line-height: 1.65; white-space: pre-wrap; }
+    .document-summary { background: #FFFFFF; border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 10px; padding: 1.1rem 1.25rem; color: var(--ink); font-size: 1.05rem; line-height: 1.8; }
     .risk-HIGH { border-left-color: #B42318; }
     .risk-MEDIUM { border-left-color: #B54708; }
     .risk-LOW { border-left-color: #147D78; }
@@ -70,9 +71,8 @@ class APIError(RuntimeError):
 
 
 def api_request(method: str, path: str, *, json_payload=None, files=None):
-    # The first chat request may need to load the local embedding and reranking
-    # models. Keep the longer timeout scoped to chat; other API calls stay fast.
-    timeout = 600 if path.rstrip("/").endswith("/chat") else 180
+    # Summary generation can run over many clauses; chat also loads local models.
+    timeout = 600 if path.rstrip("/").endswith(("/chat", "/summary")) else 180
     try:
         response = requests.request(
             method,
@@ -167,6 +167,8 @@ if "document_info" not in st.session_state:
     st.session_state.document_info = None
 if "summary_cache" not in st.session_state:
     st.session_state.summary_cache = {}
+if "summary_attempted" not in st.session_state:
+    st.session_state.summary_attempted = set()
 if "stage_errors" not in st.session_state:
     st.session_state.stage_errors = {}
 if "review_view" not in st.session_state:
@@ -362,23 +364,30 @@ if current_view == "Overview":
     m2.metric("Pages", pipeline.get("page_count") if pipeline.get("page_count") is not None else "—")
     m3.metric("Clauses found", pipeline.get("clause_count", 0))
 
-    st.subheader("Executive overview")
+    st.subheader("What this document is about")
     cached_summary = st.session_state.summary_cache.get(document_id)
+    summary_ready = bool(pipeline.get("clause_count")) and status_value in {"CLAUSES_SEGMENTED", "CLASSIFIED", "RISK_SCORED", "EXPLAINED"}
+    if not cached_summary and summary_ready and document_id not in st.session_state.summary_attempted:
+        st.session_state.summary_attempted.add(document_id)
+        with st.spinner("Preparing a full document summary from its extracted clauses…"):
+            try:
+                cached_summary = get(f"queries/documents/{document_id}/summary")
+                st.session_state.summary_cache[document_id] = cached_summary
+            except Exception as exc:
+                render_api_error(exc, title="Summary is unavailable")
     if not cached_summary:
-        st.write("Generate a source-grounded overview from the extracted clauses. Successful summaries are cached for this browser session and backend process.")
-        if st.button("Generate executive summary", type="primary", disabled=not pipeline.get("clause_count")):
-            with st.spinner("Preparing a source-grounded summary…"):
-                try:
-                    st.session_state.summary_cache[document_id] = get(f"queries/documents/{document_id}/summary")
-                    st.rerun()
-                except Exception as exc:
-                    render_api_error(exc, title="Summary is unavailable")
+        st.info("The full summary will appear here when document extraction and clause segmentation finish.")
+        if st.button("Retry full summary", type="primary", disabled=not summary_ready):
+            st.session_state.summary_cache.pop(document_id, None)
+            st.session_state.summary_attempted.discard(document_id)
+            st.rerun()
     else:
         for warning in cached_summary.get("summary_warnings", []):
             st.warning(warning)
         st.markdown(f"### {html.escape(cached_summary.get('title') or filename)}")
         st.caption(f"{cached_summary.get('document_type') or 'Document'} · {cached_summary.get('total_clauses', 0)} clauses")
-        st.write(cached_summary.get("executive_summary") or "No executive overview was returned.")
+        summary_text = " ".join((cached_summary.get("executive_summary") or "No executive overview was returned.").split())
+        st.markdown(f'<div class="document-summary">{html.escape(summary_text)}</div>', unsafe_allow_html=True)
         with st.expander("Key points and source quotes"):
             left, right = st.columns(2)
             with left:
@@ -390,6 +399,45 @@ if current_view == "Overview":
         if st.button("Refresh summary"):
             st.session_state.summary_cache.pop(document_id, None)
             st.rerun()
+
+    # Keep the main review in one continuous flow: document summary, then
+    # categorized clauses with the complete source wording and page citation.
+    st.divider()
+    st.subheader("Clauses in this document")
+    try:
+        clause_response = get(f"queries/documents/{document_id}/clauses?limit=500")
+        clauses = clause_response.get("clauses", [])
+        class_response = get(f"queries/documents/{document_id}/classifications")
+        classifications = {item["clause_id"]: item.get("category", "OTHER") for item in class_response.get("classifications", [])}
+        explanation_response = get(f"queries/documents/{document_id}/explanations")
+        explanations = {item["clause_id"]: item for item in explanation_response}
+        if not clauses:
+            st.info("Clauses will appear here after segmentation completes.")
+        else:
+            by_category = {}
+            for clause in clauses:
+                category = classifications.get(clause["clause_id"], "Unclassified")
+                by_category.setdefault(category, []).append(clause)
+            for category, category_clauses in by_category.items():
+                st.markdown(f"### {human_status(category)}")
+                for clause in category_clauses:
+                    clause_id = clause["clause_id"]
+                    heading = clause.get("heading") or f"Clause {clause.get('order_index', '—')}"
+                    page_start, page_end = clause.get("page_start"), clause.get("page_end")
+                    page_label = (f"Page {page_start}" if page_start == page_end else f"Pages {page_start}–{page_end}") if page_start else "Page unavailable"
+                    st.markdown(f"#### {heading}")
+                    st.caption(f"{page_label} · {human_status(category)}")
+                    render_source(clause.get("text", ""))
+                    explanation = explanations.get(clause_id)
+                    st.markdown("**Plain-language clause summary**")
+                    if explanation:
+                        st.write(explanation.get("plain_summary", "Summary unavailable."))
+                        if not explanation.get("is_grounded") or float(explanation.get("confidence") or 0) < 0.65:
+                            st.warning("This explanation has limited grounding confidence. Use the source clause as the authority.")
+                    else:
+                        st.caption("Clause summary is not available yet. Complete risk review and explanation generation.")
+    except Exception as exc:
+        render_api_error(exc, title="Clauses could not be loaded")
 
 
 elif current_view == "Clauses":
@@ -443,9 +491,10 @@ elif current_view == "Clauses":
                     span = clause.get("source_text_span") or {}
                     heading = clause.get("heading") or f"Clause {clause.get('order_index', '—')}"
                     st.markdown(f"#### {heading}")
-                    st.caption(f"Type: {human_status(category)} · Source span {span.get('start', '—')}–{span.get('end', '—')} · {clause_id}")
-                    with st.expander("View source clause"):
-                        render_source(clause.get("text", ""))
+                    page_start, page_end = clause.get("page_start"), clause.get("page_end")
+                    page_label = (f"Page {page_start}" if page_start == page_end else f"Pages {page_start}–{page_end}") if page_start else "Page unavailable"
+                    st.caption(f"{page_label} · Type: {human_status(category)}")
+                    render_source(clause.get("text", ""))
                     explanation = explanations.get(clause_id)
                     st.markdown("**Plain-language clause summary**")
                     if explanation:

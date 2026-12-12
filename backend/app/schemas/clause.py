@@ -9,6 +9,8 @@ class ClauseResponse(BaseModel):
     heading: str | None
     text: str
     source_text_span: dict[str, int]
+    page_start: int | None = None
+    page_end: int | None = None
     created_at: datetime
 
     @computed_field  # type: ignore[prop-decorator]

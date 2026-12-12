@@ -5,6 +5,7 @@ from app.api.dependencies import get_db
 from app.cqrs.queries import DocumentQueryHandler, QueryNotFoundError
 from app.models.classification import ClauseClassification
 from app.models.enums import DocumentStatus
+from app.repositories.ocr_repository import OCRRepository
 from app.schemas.chat import ChatHistoryResponse
 from app.schemas.classification import ClassificationListResponse, ClassificationResponse
 from app.schemas.clause import ClauseListResponse, ClauseResponse
@@ -42,7 +43,31 @@ class DocumentLibraryItemResponse(BaseModel):
     created_at: datetime
 
 
-def _clause_response(clause) -> ClauseResponse:
+def _page_offsets_for_document(db: Session, document_id: str) -> list[tuple[int, int, int]]:
+    result = OCRRepository(db).get_by_document_id(document_id)
+    layout = result.layout if result and result.layout else {}
+    stored_offsets = layout.get("page_offsets", [])
+    if stored_offsets:
+        return [
+            (int(page["source_start"]), int(page["source_end"]), int(page["page_number"]))
+            for page in stored_offsets
+        ]
+
+    offsets = []
+    cursor = 0
+    for page in layout.get("pages", []):
+        page_text = page.get("text", "")
+        offsets.append((cursor, cursor + len(page_text), int(page.get("page_number", 1))))
+        cursor += len(page_text) + 2
+    return offsets
+
+
+def _clause_response(clause, page_offsets: list[tuple[int, int, int]] | None = None) -> ClauseResponse:
+    page_numbers = [
+        page_number
+        for page_start, page_end, page_number in (page_offsets or [])
+        if clause.source_start < page_end and clause.source_end > page_start
+    ]
     return ClauseResponse(
         clause_id=clause.clause_id,
         order_index=clause.order_index,
@@ -52,6 +77,8 @@ def _clause_response(clause) -> ClauseResponse:
             "start": clause.source_start,
             "end": clause.source_end,
         },
+        page_start=min(page_numbers) if page_numbers else None,
+        page_end=max(page_numbers) if page_numbers else None,
         created_at=clause.created_at,
     )
 
@@ -211,12 +238,14 @@ def list_document_clauses_query(
     except QueryNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
+    page_offsets = _page_offsets_for_document(db, document_id)
+
     return ClauseListResponse(
         document_id=document_id,
         total=total,
         limit=limit,
         offset=offset,
-        clauses=[_clause_response(clause) for clause in clauses],
+        clauses=[_clause_response(clause, page_offsets) for clause in clauses],
     )
 
 

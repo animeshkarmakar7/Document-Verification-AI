@@ -6,6 +6,7 @@ from app.models.enums import DocumentStatus
 from app.repositories.classification_repository import ClassificationRepository
 from app.repositories.clause_repository import ClauseRepository
 from app.repositories.document_repository import DocumentRepository
+from app.repositories.ocr_repository import OCRRepository
 from app.services.llm_classifier import ClassificationError, LLMClassifier
 from sqlalchemy.orm import Session
 
@@ -31,6 +32,7 @@ class ClauseClassificationService:
         self.document_repository = DocumentRepository(db)
         self.clause_repository = ClauseRepository(db)
         self.classification_repository = ClassificationRepository(db)
+        self.ocr_repository = OCRRepository(db)
         self.classifier = classifier or LLMClassifier()
 
     def classify_document(
@@ -84,12 +86,19 @@ class ClauseClassificationService:
         ]
 
         clause_by_id = {c.clause_id: c for c in clauses}
+        ocr_result = self.ocr_repository.get_by_document_id(document_id)
+        document_context = f"Document filename: {document.original_filename}"
+        if ocr_result and ocr_result.text:
+            document_context += f"\nOpening text: {ocr_result.text[:2500]}"
         all_results = []
 
         for i in range(0, len(clause_payloads), batch_size):
             batch = clause_payloads[i : i + batch_size]
             try:
-                results = self.classifier.classify_batch(batch)
+                results = self.classifier.classify_batch(
+                    batch,
+                    document_context=document_context,
+                )
             except Exception as e:
                 logger.warning(f"Classification batch failed: {e}")
                 raise ClassificationError(f"Classification batch failed: {e}") from e

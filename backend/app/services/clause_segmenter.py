@@ -39,9 +39,9 @@ _PAGE_BREAK = re.compile(r"\f")
 # Minimum non-whitespace characters for a paragraph to be kept.
 _MIN_CONTENT_CHARS = 3
 
-# Maximum characters in a single clause before it is force-split.
-# Prevents LLM context overflow when the segmenter cannot find structural
-# boundaries (e.g., academic texts, long running prose).
+# Fallback paragraph group size for documents with no structural clause
+# markers. Documents with numbered or named legal sections are never cut at
+# this limit; their clause records run to the next detected structural marker.
 _MAX_CLAUSE_CHARS = 3000
 
 # Split paragraphs on one or more blank lines (lines containing only
@@ -82,20 +82,23 @@ class ClauseSegmenter:
         if not paragraphs:
             return []
 
+        has_structural_boundaries = any(
+            self._is_boundary(paragraph.text) for paragraph in paragraphs
+        )
         groups: list[list[Paragraph]] = []
 
         for paragraph in paragraphs:
             current_len = (
                 sum(len(p.text) for p in groups[-1]) if groups else 0
             )
-            # Start a new group when:
-            #   - There are no groups yet, OR
-            #   - The paragraph starts a structural boundary, OR
-            #   - The current group has grown beyond the size cap.
+            # Structural clause boundaries take precedence over size. This
+            # keeps numbered legal provisions intact even when they are long.
+            # A paragraph-size fallback is used only when OCR yielded no
+            # recognizable section or clause markers at all.
             if (
                 not groups
                 or self._is_boundary(paragraph.text)
-                or current_len >= _MAX_CLAUSE_CHARS
+                or (not has_structural_boundaries and current_len >= _MAX_CLAUSE_CHARS)
             ):
                 groups.append([paragraph])
             else:

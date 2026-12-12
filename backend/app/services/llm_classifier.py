@@ -62,6 +62,7 @@ class LLMClassifier:
     def classify_batch(
         self,
         clauses: list[dict[str, str]],
+        document_context: str | None = None,
     ) -> list[ClassificationResult]:
         if not clauses:
             return []
@@ -82,12 +83,23 @@ class LLMClassifier:
             "You are an expert legal contract analyst. "
             "Classify each provided legal clause into exactly one category from the allowed taxonomy: "
             f"{[e.value for e in ClauseCategory]}. "
+            "Use document context to prefer domain-specific categories when supported: "
+            "loan documents may use LOAN_TERMS, INTEREST_RATE, REPAYMENT_TERMS, "
+            "COLLATERAL_SECURITY, or DEFAULT_REMEDIES; rental agreements may use "
+            "RENTAL_TERMS, TENANCY_POSSESSION, MAINTENANCE_REPAIRS, "
+            "LANDLORD_TENANT_DUTIES, or UTILITIES_SERVICES; property-sale provisions "
+            "may use PROPERTY_TRANSFER. Do not force a specialized category when the "
+            "clause does not support it; use the best general category or OTHER. "
             "Return a JSON object containing a 'classifications' array matching the requested schema."
         )
+        classification_input = {
+            "document_context": document_context or "Not available",
+            "clauses": prompt_payload,
+        }
 
         try:
             batch_output = self.router.generate_structured(
-                prompt=json.dumps(prompt_payload),
+                prompt=json.dumps(classification_input, ensure_ascii=False),
                 schema=ClauseClassificationBatchOutput,
                 system=system_instruction,
                 temperature=0.0,
