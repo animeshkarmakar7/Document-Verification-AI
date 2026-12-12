@@ -42,7 +42,6 @@ services:
 
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_DOCUMENT_INGEST_TOPIC: doc.ingest.requested
-      KAFKA_PAGE_SHARDS_TOPIC: pdf.page.shards
       KAFKA_DLQ_TOPIC: pdf.page.shards.dlq
 
       PDF_SHARD_SIZE_PAGES: 50

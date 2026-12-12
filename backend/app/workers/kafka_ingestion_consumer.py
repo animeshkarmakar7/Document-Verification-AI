@@ -5,9 +5,7 @@ from typing import Any
 
 from app.config.settings import settings
 from app.database.database import SessionLocal
-from app.models.ingestion import OutboxEvent
 from app.repositories.ingestion_repository import IngestionRepository
-from app.services.kafka_service import KafkaEventPublisher
 from app.services.pdf_sharding_service import PdfShardingService
 from app.workers.tasks import process_page_shard
 
@@ -49,37 +47,16 @@ def handle_document_ingest_requested(payload: dict[str, Any]) -> None:
             object_key=payload["object_key"],
         )
 
-        publisher = KafkaEventPublisher()
         for shard in plan.shards:
-            shard_payload = {
-                "job_id": job.id,
-                "document_id": job.document_id,
-                "object_key": job.object_key,
-                "shard_index": shard.shard_index,
-                "page_start": shard.page_start,
-                "page_end": shard.page_end,
-                "page_count": plan.page_count,
-            }
-            event = repo.create_outbox_event(
-                OutboxEvent(
-                    topic=settings.KAFKA_PAGE_SHARDS_TOPIC,
-                    aggregate_id=job.document_id,
-                    event_type="PdfPageShardCreated",
-                    payload=shard_payload,
-                )
-            )
-            db.commit()
-            publisher.publish(
-                topic=settings.KAFKA_PAGE_SHARDS_TOPIC,
-                key=job.document_id,
-                payload=shard_payload,
-            )
-            repo.mark_outbox_published(event)
-            db.commit()
+            if shard.dispatched_at is not None:
+                continue
             process_page_shard.apply_async(
                 args=[job.document_id, shard.shard_index],
                 queue=job.processing_pool,
+                task_id=f"page-shard-{job.document_id}-{shard.shard_index}",
             )
+            repo.mark_shard_dispatched(shard)
+            db.commit()
 
     except Exception as exc:
         db.rollback()

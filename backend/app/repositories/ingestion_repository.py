@@ -43,6 +43,9 @@ class IngestionRepository:
             )
         )
 
+    def mark_shard_dispatched(self, shard: PageShardStatus) -> None:
+        shard.dispatched_at = datetime.now(UTC)
+
     def count_shards_by_status(self, job_id: str, status: str) -> int:
         return self.db.scalar(
             select(func.count()).where(

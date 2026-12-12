@@ -235,9 +235,7 @@ flowchart LR
     subgraph Stream[Async Processing]
         K1[Kafka: doc.ingest.requested]
         SHARD[PDF Page Sharding]
-        K2[Kafka: pdf.page.shards]
-        CCPU[Celery CPU Queue]
-        CGPU[Celery GPU Queue]
+        CCPU[Celery processing queue]
         OCR[PDF/OCR Extraction]
         CHUNK[Structure-aware Chunking]
         EMB[SentenceTransformer Embeddings]
@@ -270,11 +268,8 @@ flowchart LR
     UPLOAD --> PG
     API --> JOB --> OUTBOX --> K1
 
-    K1 --> SHARD --> K2
-    K2 --> CCPU
-    K2 --> CGPU
+    K1 --> SHARD --> CCPU
     CCPU --> OCR
-    CGPU --> OCR
     OCR --> CHUNK --> EMB --> CHROMA
     CHUNK --> PG
     OCR --> PG
@@ -335,15 +330,16 @@ PDF metadata + page count
       v
 Page shards (default 50 pages/shard)
       |
-      +-----------> Kafka: pdf.page.shards
-      |                         |
-      |                    Celery queues
-      |                  /              \
-      |              CPU workers      GPU workers
-      |                 |                  |
-      |                 +------ OCR -------+
-      |                          |
-      v                          v
+      v
+PostgreSQL shard rows (reused on Kafka redelivery)
+      |
+      v
+Celery task per undispatched shard (stable task ID)
+      |
+      v
+CPU worker (current Compose worker)
+      |
+      v
       page text / OCR output --> chunking --> embeddings --> ChromaDB
                                       |
                                       +--> PostgreSQL clause/analysis state
@@ -404,8 +400,8 @@ PostgreSQL chat history + API response
 | Object store | MinIO / S3 API | Raw file storage | Keeps large binaries out of PostgreSQL and supports presigned upload/download patterns |
 | Vector DB | ChromaDB | Dense embeddings + metadata | Efficient semantic retrieval without scanning full document text |
 | Cache / dedup | Redis | Chunk dedup and query-embedding cache | Avoids repeated CPU/model work and reduces latency |
-| Event streaming | Kafka | Durable ingestion events and page-shard events | Decouples API traffic from heavy processing |
-| Task execution | Celery | CPU/GPU worker dispatch and retries | Isolates expensive OCR/chunking/indexing from API latency |
+| Event streaming | Kafka | Durable document-ingestion event boundary | Decouples API traffic from heavy processing and supports consumer replay |
+| Task execution | Celery | Page-shard dispatch and bounded retries | Isolates expensive OCR/chunking/indexing from API latency; Compose currently runs a CPU worker |
 | Chunking | LangChain text splitters | Recursive token-aware/character-aware chunking | Controls context size and retrieval granularity |
 | Embeddings | SentenceTransformers (`BAAI/bge-large-en-v1.5`) | Dense vector representation | Semantic similarity for paraphrased legal language |
 | LLM | Groq-hosted Llama 3 | Classification, risk, explanation, summary and grounded answer generation | Natural-language reasoning over retrieved evidence |
@@ -578,11 +574,10 @@ Current Kafka topics include:
 
 ```text
 doc.ingest.requested
-pdf.page.shards
 pdf.page.shards.dlq
 ```
 
-Kafka's job is to move **events**, not to run CPU-heavy OCR itself.
+Kafka carries the document-ingestion event, not CPU-heavy OCR work. The ingestion consumer creates or reuses persisted page-shard rows, then dispatches one Celery task for each shard not yet marked as dispatched. The `pdf.page.shards` topic is not part of the dispatch path.
 
 Example event:
 
@@ -1406,7 +1401,6 @@ CELERY_BROKER_URL                  = Redis DB 1
 CELERY_RESULT_BACKEND              = Redis DB 2
 REDIS_URL                           = Redis DB 0
 KAFKA_DOCUMENT_INGEST_TOPIC        = doc.ingest.requested
-KAFKA_PAGE_SHARDS_TOPIC             = pdf.page.shards
 KAFKA_DLQ_TOPIC                     = pdf.page.shards.dlq
 ```
 

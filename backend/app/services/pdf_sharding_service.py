@@ -40,6 +40,24 @@ class PdfShardingService:
 
         page_count = int(metadata["page_count"])
         total_shards = math.ceil(page_count / shard_size)
+        existing_shards = self.repo.list_shards(job.document_id)
+        if existing_shards:
+            if len(existing_shards) != total_shards:
+                raise RuntimeError(
+                    f"Existing shard plan for document '{job.document_id}' does not match PDF page count"
+                )
+            job.page_count = page_count
+            job.total_shards = total_shards
+            job.status = "sharded"
+            job.metadata_json = metadata
+            self.db.commit()
+            return PdfShardPlan(
+                page_count=page_count,
+                shard_size=shard_size,
+                total_shards=total_shards,
+                metadata=metadata,
+                shards=existing_shards,
+            )
         shards = []
 
         for shard_index in range(total_shards):
