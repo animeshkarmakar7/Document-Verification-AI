@@ -1635,3 +1635,14 @@ poetry run python backend/evaluation/run_ragas_eval.py
 ```
 
 The runner requires `GROQ_API_KEY` and reference answers verified against full clause text. Results are written to `artifacts/ragas-evaluation/`. The current starter data is for checking the evaluation plumbing only; it should not be used to make production-quality accuracy claims.
+
+### Verify the PDF page splitter in Docker
+
+After building the backend image, run the dependency smoke test inside it:
+
+```powershell
+docker run --rm legaldocai-backend:phase1 python scripts/smoke_splitter.py
+```
+
+It initializes the same 900-token, 120-token-overlap tokenizer splitter used by page-shard processing and chunks sample text.
+
