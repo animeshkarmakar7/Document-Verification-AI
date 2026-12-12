@@ -58,7 +58,15 @@ class DocumentCommandHandler:
 
     async def upload_via_api(self, file: UploadFile) -> Document:
         document = await UploadService(self.db).upload(file)
-        if document.status in {DocumentStatus.UPLOADED, DocumentStatus.FAILED}:
+        existing_job = self.ingestion_repo.get_job_by_document_id(document.id)
+        needs_ingestion = document.status in {DocumentStatus.UPLOADED, DocumentStatus.FAILED}
+        # UploadService creates new records as QUEUED. Enqueue them when no
+        # ingestion job exists; this also repairs duplicates left behind by
+        # the legacy upload endpoint without duplicating active jobs.
+        if document.status == DocumentStatus.QUEUED and existing_job is None:
+            needs_ingestion = True
+
+        if needs_ingestion:
             document.status = DocumentStatus.QUEUED
             document.error_message = None
             self.db.commit()
@@ -69,7 +77,10 @@ class DocumentCommandHandler:
         return document
 
     def _default_processing_pool(self, extension: str) -> str:
-        return "gpu" if extension.lower() in {".png", ".jpg", ".jpeg", ".webp", ".tiff"} else "cpu"
+        image_extensions = {".png", ".jpg", ".jpeg", ".webp", ".tiff"}
+        if settings.GPU_WORKER_ENABLED and extension.lower() in image_extensions:
+            return "gpu"
+        return "cpu"
 
     def enqueue_ingestion(
         self,
@@ -77,7 +88,7 @@ class DocumentCommandHandler:
         processing_pool: str,
     ) -> IngestionJob:
         existing_job = self.ingestion_repo.get_job_by_document_id(document.id)
-        if existing_job is not None and existing_job.status in {"queued", "sharded", "processing"}:
+        if existing_job is not None and existing_job.status in {"queued", "sharded", "processing", "indexed"}:
             return existing_job
 
         if existing_job is None:

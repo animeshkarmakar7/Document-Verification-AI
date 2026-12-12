@@ -2,7 +2,8 @@ from typing import Annotated
 
 from app.api.dependencies import get_db
 from app.schemas.document import DocumentUploadResponse
-from app.services.upload_service import UploadService
+from app.cqrs.commands import DocumentCommandHandler
+from app.services.kafka_service import KafkaEventPublisher
 from app.services.validation_service import FileValidationError
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
@@ -33,10 +34,12 @@ async def upload_document(
     file: Annotated[UploadFile, File(...)],
     db: Annotated[Session, Depends(get_db)],
 ):
-    service = UploadService(db)
+    # Keep the original upload route, but send it through the same ingestion
+    # command as the frontend so every successful upload creates an outbox job.
+    handler = DocumentCommandHandler(db=db, event_publisher=KafkaEventPublisher())
 
     try:
-        document = await service.upload(file)
+        document = await handler.upload_via_api(file)
     except FileValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

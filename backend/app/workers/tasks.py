@@ -58,6 +58,9 @@ def process_page_shard(self, document_id: str, shard_index: int) -> dict:
         # continue across page boundaries remain intact before embedding.
 
         shard.status = "completed"
+        # SessionLocal disables autoflush; persist this state in the current
+        # transaction before counting completed shards for the fan-in check.
+        db.flush()
         if job is None:
             job = ingestion_repo.get_job_by_document_id(document_id)
         

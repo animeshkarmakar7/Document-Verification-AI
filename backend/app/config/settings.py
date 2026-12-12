@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-20b"
     LLM_CLASSIFICATION_BATCH_SIZE: int = 10
+    GPU_WORKER_ENABLED: bool = False
 
     EMBEDDING_MODEL: str = "BAAI/bge-large-en-v1.5"
     EMBEDDING_QUERY_INSTRUCTION: str = "Represent this sentence for searching relevant passages:"
