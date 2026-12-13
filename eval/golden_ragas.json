@@ -1,0 +1,1146 @@
+[
+  {
+    "query_id": "GOLD-001",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What type of agreement is this document?",
+    "ground_truth_answer": "It is a sample Residential House Rent Agreement.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Sample Residential House Rent Agreement — 1 RESIDENTIAL HOUSE RENT AGREEMENT SAMPLE / FICTIONAL LEGAL DOCUMENT For demonstration and document-processing/testing purposes only This Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, Maharashtra, India. BETWEEN Mr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the “Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and permitted assigns); AND Mr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred to as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and permitted assigns). The Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-002",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Is the rental agreement described as a fictional sample for demonstration and testing?",
+    "ground_truth_answer": "Yes. It is labeled a sample / fictional legal document for demonstration and document-processing/testing purposes only.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Sample Residential House Rent Agreement — 1 RESIDENTIAL HOUSE RENT AGREEMENT SAMPLE / FICTIONAL LEGAL DOCUMENT For demonstration and document-processing/testing purposes only This Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, Maharashtra, India. BETWEEN Mr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the “Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and permitted assigns); AND Mr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred to as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and permitted assigns). The Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-003",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "On what date and in which city was the sample rental agreement made?",
+    "ground_truth_answer": "It was made on 1 September 2026 in Pune, Maharashtra, India.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Sample Residential House Rent Agreement — 1 RESIDENTIAL HOUSE RENT AGREEMENT SAMPLE / FICTIONAL LEGAL DOCUMENT For demonstration and document-processing/testing purposes only This Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, Maharashtra, India. BETWEEN Mr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the “Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and permitted assigns); AND Mr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred to as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and permitted assigns). The Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-004",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How much is the refundable security deposit?",
+    "ground_truth_answer": "The refundable security deposit is INR 96,000.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0019"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0019",
+        "heading": "3.1. Security Deposit — The Tenant shall pay a refundable security deposit of INR 96,000, equivalent to three",
+        "page_number": 3,
+        "excerpt": "3.1. Security Deposit — The Tenant shall pay a refundable security deposit of INR 96,000, equivalent to three months of the initial monthly rent."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-005",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the stated purpose of the security deposit?",
+    "ground_truth_answer": "It secures tenant obligations including unpaid rent, tenant-attributable utility dues, and damage beyond reasonable wear and tear.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0020"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0020",
+        "heading": "3.2. Purpose — The security deposit secures the Tenant’s performance of obligations, including payment of unpaid",
+        "page_number": 3,
+        "excerpt": "3.2. Purpose — The security deposit secures the Tenant’s performance of obligations, including payment of unpaid rent, utility dues attributable to the Tenant, and repair of damage beyond reasonable wear and tear."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-006",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Can the tenant sublet the premises without prior written consent?",
+    "ground_truth_answer": "No. The tenant must not sublet, license, transfer, or otherwise grant possession of the premises without the landlord’s prior written consent.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0050"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0050",
+        "heading": "7.1. No Subletting — The Tenant shall not sublet, license, transfer or otherwise grant possession of the Premises or",
+        "page_number": 5,
+        "excerpt": "7.1. No Subletting — The Tenant shall not sublet, license, transfer or otherwise grant possession of the Premises or any part thereof to another person without prior written consent of the Landlord."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-007",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What should the parties inspect and record at handover?",
+    "ground_truth_answer": "They may record the condition of walls, flooring, plumbing fixtures, electrical fittings, appliances, and furniture.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0079"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0079",
+        "heading": "12. INVENTORY AND CONDITION OF PREMISES",
+        "page_number": 7,
+        "excerpt": "12. INVENTORY AND CONDITION OF PREMISES At handover, the Parties shall inspect the Premises and may record the condition of walls, flooring, plumbing fixtures, electrical fittings, appliances and furniture. The signed inventory shall be treated as evidence of the condition at commencement, subject to reasonable wear and tear."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-008",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Does the agreement and its schedules supersede prior oral discussions about the tenancy?",
+    "ground_truth_answer": "Yes. They constitute the parties’ understanding concerning the tenancy and supersede prior oral discussions concerning the same subject matter.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0109"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0109",
+        "heading": "19.1. Entire Agreement — This Agreement and its schedules constitute the understanding between the Parties",
+        "page_number": 9,
+        "excerpt": "19.1. Entire Agreement — This Agreement and its schedules constitute the understanding between the Parties concerning the tenancy and supersede prior oral discussions concerning the same subject matter."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-009",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How many air conditioners are listed in Schedule A?",
+    "ground_truth_answer": "Schedule A lists two air conditioners.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0125"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0125",
+        "heading": "SCHEDULE A — SAMPLE INVENTORY",
+        "page_number": 10,
+        "excerpt": "SCHEDULE A — SAMPLE INVENTORY Item No. Description Quantity 1 Ceiling fans 4 2 LED light fixtures 8 3 Air conditioners 2 4 Refrigerator 1 5 Washing machine 1 6 Water heater/geyser 2 7 Wardrobes 3 8 Dining table with chairs 1 set"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-010",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What is an agreement for sale of a house intended to set out, according to the supplied document?",
+    "ground_truth_answer": "It sets out the terms and conditions of a property sale, including the sale amount and the future date for full payment.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Agreement for Sale of a House An agreement of sale constitutes the terms and conditions of sale of a property by the seller to the buyer. These terms and conditions include the amount at which it is to be sold and the future date of full payment. This draft of ‘ Agreement for Sale of a House ’ was downloaded from LawRato.com – Consult the best Property lawyer at http://lawrato.com/property-lawyers Draft of Agreement for Sale of a House This Agreement of sale made at .................. on this.............. day of ................... 20___, between A son of ..................... resident of .................. hereinafter called the vendor of the ONE PART and B son of ............................... resident of .............................. hereinafter called the purchaser of the OTHER PART."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-011",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "Which parties are identified in the sale-agreement draft?",
+    "ground_truth_answer": "A is identified as the vendor and B as the purchaser.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Agreement for Sale of a House An agreement of sale constitutes the terms and conditions of sale of a property by the seller to the buyer. These terms and conditions include the amount at which it is to be sold and the future date of full payment. This draft of ‘ Agreement for Sale of a House ’ was downloaded from LawRato.com – Consult the best Property lawyer at http://lawrato.com/property-lawyers Draft of Agreement for Sale of a House This Agreement of sale made at .................. on this.............. day of ................... 20___, between A son of ..................... resident of .................. hereinafter called the vendor of the ONE PART and B son of ............................... resident of .............................. hereinafter called the purchaser of the OTHER PART."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-012",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What financial term and payment timing does the introductory text say a sale agreement should include?",
+    "ground_truth_answer": "It should include the amount at which the property is sold and the future date for full payment.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Agreement for Sale of a House An agreement of sale constitutes the terms and conditions of sale of a property by the seller to the buyer. These terms and conditions include the amount at which it is to be sold and the future date of full payment. This draft of ‘ Agreement for Sale of a House ’ was downloaded from LawRato.com – Consult the best Property lawyer at http://lawrato.com/property-lawyers Draft of Agreement for Sale of a House This Agreement of sale made at .................. on this.............. day of ................... 20___, between A son of ..................... resident of .................. hereinafter called the vendor of the ONE PART and B son of ............................... resident of .............................. hereinafter called the purchaser of the OTHER PART."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-013",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What execution and signature details appear in the sale agreement’s closing section?",
+    "ground_truth_answer": "The closing section provides for the parties to sign and deliver the agreement and identifies Shri A as vendor and Shri B as purchaser.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0015"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0015",
+        "heading": "Schedule above referred to",
+        "page_number": 3,
+        "excerpt": "Schedule above referred to IN WITNESS WHEREOF the parties have set their hands to this Agreement on the day and year first hereinabove written. Signed and delivered by Shri A.............. the within named vendor Signed and delivered by Shri B ……….. The within named purchaser"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-014",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "Does the sale-agreement closing section provide space for witnesses?",
+    "ground_truth_answer": "Yes. It provides space for two witnesses.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0016"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0016",
+        "heading": "WITNESSES;",
+        "page_number": 3,
+        "excerpt": "WITNESSES;"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-015",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What is the exact sale price stated in the draft?",
+    "ground_truth_answer": "The supplied document does not contain sufficient information to answer this question.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [],
+    "review_status": "UNANSWERABLE"
+  },
+  {
+    "query_id": "GOLD-016",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the tenant’s passport number?",
+    "ground_truth_answer": "The supplied document does not contain sufficient information to answer this question.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [],
+    "review_status": "UNANSWERABLE"
+  },
+  {
+    "query_id": "GOLD-017",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which exact bank account number must the tenant use to pay rent?",
+    "ground_truth_answer": "The supplied document does not contain sufficient information to answer this question.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [],
+    "review_status": "UNANSWERABLE"
+  },
+  {
+    "query_id": "GOLD-018",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What late charge may apply after the grace period?",
+    "ground_truth_answer": "A late charge of INR 500 per delayed month may apply after a five-day grace period, subject to applicable law.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0016"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0016",
+        "heading": "2.4. Late Payment — A late charge of INR 500 per delayed month may be applied after a five-day grace period,",
+        "page_number": 2,
+        "excerpt": "2.4. Late Payment — A late charge of INR 500 per delayed month may be applied after a five-day grace period, subject to applicable law."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-019",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the monthly rent amount?",
+    "ground_truth_answer": "The monthly rent is INR 32,000 (Rupees Thirty-Two Thousand only).",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0013"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0013",
+        "heading": "2.1. Monthly Rent — The monthly rent shall be INR 32,000 (Rupees Thirty-Two Thousand only).",
+        "page_number": 2,
+        "excerpt": "2.1. Monthly Rent — The monthly rent shall be INR 32,000 (Rupees Thirty-Two Thousand only)."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-020",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Can the tenant normally use the security deposit to pay the final month’s rent?",
+    "ground_truth_answer": "No. The tenant must not ordinarily treat the deposit as final-month rent unless the landlord agrees in writing.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0021"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0021",
+        "heading": "3.3. No Adjustment — The Tenant shall not ordinarily treat the security deposit as rent for the final month unless the",
+        "page_number": 3,
+        "excerpt": "3.3. No Adjustment — The Tenant shall not ordinarily treat the security deposit as rent for the final month unless the Landlord agrees in writing."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-021",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What must the tenant do when the agreement terminates or expires?",
+    "ground_truth_answer": "The tenant must vacate, remove personal belongings, return keys and access devices, and deliver the premises in reasonably clean condition, subject to ordinary wear and tear.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0077"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0077",
+        "heading": "11.5. Handover — Upon termination or expiry, the Tenant shall vacate, remove personal belongings, return keys and",
+        "page_number": 6,
+        "excerpt": "11.5. Handover — Upon termination or expiry, the Tenant shall vacate, remove personal belongings, return keys and access devices, and deliver the Premises in reasonably clean condition, subject to ordinary wear and tear."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-022",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Which courts or authorities have jurisdiction over disputes under the rental agreement?",
+    "ground_truth_answer": "Subject to applicable tenancy law and mandatory jurisdictional rules, courts or competent authorities with jurisdiction over the premises’ location have jurisdiction.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0101"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0101",
+        "heading": "16.3. Jurisdiction — Subject to applicable tenancy law and mandatory jurisdictional rules, courts or competent",
+        "page_number": 8,
+        "excerpt": "16.3. Jurisdiction — Subject to applicable tenancy law and mandatory jurisdictional rules, courts or competent authorities having jurisdiction over the location of the Premises shall have jurisdiction."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-023",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Does the agreement provide a rent-free period?",
+    "ground_truth_answer": "No rent-free period applies unless it is expressly recorded in a signed written addendum.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0119"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0119",
+        "heading": "20.2. Rent-Free Period — No rent-free period applies unless expressly recorded in a signed written addendum.",
+        "page_number": 9,
+        "excerpt": "20.2. Rent-Free Period — No rent-free period applies unless expressly recorded in a signed written addendum."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-024",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Under Schedule B, what are the rent, deposit, and term for the tenancy starting 1 September 2026?",
+    "ground_truth_answer": "Monthly rent is INR 32,000, the security deposit is INR 96,000, and the term is 24 months starting 1 September 2026.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0126"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0126",
+        "heading": "SCHEDULE B — PAYMENT SUMMARY",
+        "page_number": 10,
+        "excerpt": "SCHEDULE B — PAYMENT SUMMARY Monthly Rent: INR 32,000 | Security Deposit: INR 96,000 | Term: 24 months | Commencement: 1 September 2026 | Expiry: 31 August 2028. This document is a fictional sample created for document AI, RAG, extraction, clause detection and verification testing. It is not a substitute for advice from a qualified lawyer or for compliance with applicable Indian tenancy, registration, stamping, municipal or housing-society requirements."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-025",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What must the tenant do at move-out, and when is the deposit balance returned?",
+    "ground_truth_answer": "The tenant must vacate, remove belongings, return keys/access devices, and deliver the premises reasonably clean, subject to ordinary wear and tear. The remaining deposit is returned after vacant possession and reasonable determination of outstanding charges, subject to permitted deductions.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0077",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0022"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0077",
+        "heading": "11.5. Handover — Upon termination or expiry, the Tenant shall vacate, remove personal belongings, return keys and",
+        "page_number": 6,
+        "excerpt": "11.5. Handover — Upon termination or expiry, the Tenant shall vacate, remove personal belongings, return keys and access devices, and deliver the Premises in reasonably clean condition, subject to ordinary wear and tear."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0022",
+        "heading": "3.4. Refund — Subject to deductions permitted by this Agreement and applicable law, the balance of the security",
+        "page_number": 3,
+        "excerpt": "3.4. Refund — Subject to deductions permitted by this Agreement and applicable law, the balance of the security deposit shall be returned after vacant possession is delivered and outstanding utility or other charges are reasonably determined."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-026",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Starting on 1 September 2026, how long is the initial restriction on termination for convenience?",
+    "ground_truth_answer": "The special condition states an intended six-month period, subject to mutual agreement or other termination permitted by the agreement or applicable law.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0118"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "page_number": 2,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, ending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0118",
+        "heading": "20.1. Lock-In — For the first six (6) months, the Parties intend that neither Party will terminate for convenience",
+        "page_number": 9,
+        "excerpt": "20.1. Lock-In — For the first six (6) months, the Parties intend that neither Party will terminate for convenience except by mutual agreement or where termination is otherwise permitted by this Agreement or applicable law."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-027",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What is the complete address and flat number of the rental premises?",
+    "ground_truth_answer": "The premises are Flat 402, Maple Residency, Baner, Pune.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+        "heading": null,
+        "page_number": 1,
+        "excerpt": "Sample Residential House Rent Agreement — 1 RESIDENTIAL HOUSE RENT AGREEMENT SAMPLE / FICTIONAL LEGAL DOCUMENT For demonstration and document-processing/testing purposes only This Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, Maharashtra, India. BETWEEN Mr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the “Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and permitted assigns); AND Mr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred to as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and permitted assigns). The Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-028",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What notice period does the rental agreement require either party to give to terminate the tenancy?",
+    "ground_truth_answer": "The supplied document does not contain sufficient information to answer this question.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [],
+    "review_status": "UNANSWERABLE"
+  },
+  {
+    "query_id": "GOLD-029",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What does the quiet-enjoyment clause promise the tenant?",
+    "ground_truth_answer": "Subject to compliance with the agreement, the tenant is entitled to peaceful use and occupation without unreasonable interference by the landlord.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0011"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0011",
+        "heading": "1.7. Quiet Enjoyment — Subject to compliance with this Agreement, the Tenant shall be entitled to peaceful use and",
+        "page_number": 2,
+        "excerpt": "1.7. Quiet Enjoyment — Subject to compliance with this Agreement, the Tenant shall be entitled to peaceful use and occupation of the Premises without unreasonable interference by the Landlord. The Parties acknowledge that the tenancy is intended exclusively for residential occupation by the Tenant and approved occupants. The Tenant shall not represent the Premises as his own property or create any interest in the Premises in favour of a third party. The Tenant shall promptly notify the Landlord of material damage, water leakage, electrical hazards, structural concerns or any other condition that may cause significant damage to the Premises or neighbouring property. The Landlord shall use reasonable efforts to address material defects that are the Landlord’s responsibility within a reasonable period after receiving written notice."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-030",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What notice and opportunity must be provided for a material default that can reasonably be cured?",
+    "ground_truth_answer": "Where legally required and reasonably capable of cure, the defaulting party must receive written notice describing the breach and a reasonable opportunity to cure it.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0067"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0067",
+        "heading": "10.2. Notice to Cure — Where legally required and reasonably capable of cure, the defaulting Party shall be given",
+        "page_number": 6,
+        "excerpt": "10.2. Notice to Cure — Where legally required and reasonably capable of cure, the defaulting Party shall be given written notice describing the breach and a reasonable opportunity to cure it."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-031",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How much notice is ordinarily required before the landlord inspects the premises?",
+    "ground_truth_answer": "Reasonable prior notice, ordinarily at least twenty-four hours, except in emergencies.",
+    "answerable": true,
+    "category": "numerical_date",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0010"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0010",
+        "heading": "1.6. Inspection — The Landlord may inspect the Premises upon reasonable prior notice, ordinarily at least twenty-",
+        "page_number": 2,
+        "excerpt": "1.6. Inspection — The Landlord may inspect the Premises upon reasonable prior notice, ordinarily at least twenty- four (24) hours, except in emergencies."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-032",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How are routine owner-payable society charges and tenant-caused charges allocated?",
+    "ground_truth_answer": "The landlord bears routine owner-payable society/building charges. The tenant bears charges specifically arising from tenant use, tenant-caused penalties, and optional services requested by the tenant.",
+    "answerable": true,
+    "category": "comparison",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0025"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0025",
+        "heading": "3.7. Society Charges — Routine society or building charges payable by the owner shall be borne by the Landlord,",
+        "page_number": 3,
+        "excerpt": "3.7. Society Charges — Routine society or building charges payable by the owner shall be borne by the Landlord, while charges arising specifically from the Tenant’s use, penalties caused by the Tenant, or optional services requested by the Tenant shall be borne by the Tenant."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-033",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What approval is required for a permanent fixture installed by the tenant, and what happens to it at expiry?",
+    "ground_truth_answer": "Written approval is required. Unless otherwise agreed, the fixture remains with the premises at expiry or is removed at the tenant’s expense.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0045"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0045",
+        "heading": "6.2. Permanent Fixtures — Any permanent fixture installed by the Tenant requires written approval and shall,",
+        "page_number": 4,
+        "excerpt": "6.2. Permanent Fixtures — Any permanent fixture installed by the Tenant requires written approval and shall, unless otherwise agreed, remain with the Premises upon expiry or be removed at the Tenant’s expense."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-034",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What may the tenant do during an emergency repair presenting immediate risk?",
+    "ground_truth_answer": "The tenant may take reasonable temporary steps and must notify the landlord as soon as practicable.",
+    "answerable": true,
+    "category": "clause_specific",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0040"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0040",
+        "heading": "5.6. Emergency Repairs — In an emergency presenting an immediate risk to life or significant property damage, the",
+        "page_number": 4,
+        "excerpt": "5.6. Emergency Repairs — In an emergency presenting an immediate risk to life or significant property damage, the Tenant may take reasonable temporary steps and shall notify the Landlord as soon as practicable."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-035",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What does the agreement say about discussion and mediation of disputes?",
+    "ground_truth_answer": "The parties first attempt direct good-faith discussion. If a material dispute remains, they may mutually attempt mediation before proceedings where legally appropriate.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0099",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0100"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0099",
+        "heading": "16.1. Good-Faith Discussion — The Parties shall first attempt to resolve disputes through direct good-faith",
+        "page_number": 8,
+        "excerpt": "16.1. Good-Faith Discussion — The Parties shall first attempt to resolve disputes through direct good-faith discussion."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0100",
+        "heading": "16.2. Mediation — If a material dispute cannot be resolved through discussion, the Parties may mutually attempt",
+        "page_number": 8,
+        "excerpt": "16.2. Mediation — If a material dispute cannot be resolved through discussion, the Parties may mutually attempt mediation before commencing proceedings, where legally appropriate."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-036",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "Who bears conveyance-deed preparation, stamp, and registration expenses under the sale template?",
+    "ground_truth_answer": "The purchaser bears those expenses and the other stated out-of-pocket expenses.",
+    "answerable": true,
+    "category": "factual_extraction",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0014"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0014",
+        "heading": "12.  The expenses for, preparation of the conveyance deed, cost of stamp, registration charges",
+        "page_number": 2,
+        "excerpt": "12. The expenses for, preparation of the conveyance deed, cost of stamp, registration charges and all other cut of pocket expenses shall be borne by the purchaser."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-037",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "If title is unclear, what refund does the sale template provide and what detail is left blank?",
+    "ground_truth_answer": "The vendor must refund the earnest money without interest within a number of days, but the number of days is left blank in the template.",
+    "answerable": true,
+    "category": "complex_contextual",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0007"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0007",
+        "heading": "5.     If the purchaser's Advocate gives the report that the vendor's title is not clear, the vendor shall",
+        "page_number": 2,
+        "excerpt": "5. If the purchaser's Advocate gives the report that the vendor's title is not clear, the vendor shall refund the earnest money, without interest to the purchaser within ................. days from the date of intimation about the advocate's report by the purchasers. If the vendor does not refund the earnest money within ................... days from the date of intimation about the advocate's report, the vendor will be liable to pay interest @ ................ p.m. up to the date of repayment of earnest money."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-038",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What interest rate applies if the vendor refunds earnest money late?",
+    "ground_truth_answer": "The supplied document does not contain sufficient information to answer this question.",
+    "answerable": false,
+    "category": "unanswerable",
+    "relevant_clause_ids": [],
+    "source_references": [],
+    "review_status": "UNANSWERABLE"
+  },
+  {
+    "query_id": "GOLD-039",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How do the rent due date, payment method, and possible late charge fit together?",
+    "ground_truth_answer": "Rent is INR 32,000, due on or before the fifth calendar day each month, ordinarily by bank transfer to an account designated in writing. A charge of INR 500 per delayed month may apply after a five-day grace period, subject to applicable law.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0013",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0014",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0015",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0016"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0013",
+        "heading": "2.1. Monthly Rent — The monthly rent shall be INR 32,000 (Rupees Thirty-Two Thousand only).",
+        "page_number": 2,
+        "excerpt": "2.1. Monthly Rent — The monthly rent shall be INR 32,000 (Rupees Thirty-Two Thousand only)."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0014",
+        "heading": "2.2. Due Date — Rent shall be paid on or before the fifth (5th) calendar day of each month.",
+        "page_number": 2,
+        "excerpt": "2.2. Due Date — Rent shall be paid on or before the fifth (5th) calendar day of each month."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0015",
+        "heading": "2.3. Payment Method — Payments shall ordinarily be made by bank transfer to the account designated in writing by",
+        "page_number": 2,
+        "excerpt": "2.3. Payment Method — Payments shall ordinarily be made by bank transfer to the account designated in writing by the Landlord."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0016",
+        "heading": "2.4. Late Payment — A late charge of INR 500 per delayed month may be applied after a five-day grace period,",
+        "page_number": 2,
+        "excerpt": "2.4. Late Payment — A late charge of INR 500 per delayed month may be applied after a five-day grace period, subject to applicable law."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-040",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What may the security deposit cover, and how does the landlord account for deductions when returning it?",
+    "ground_truth_answer": "The INR 96,000 deposit secures obligations including unpaid rent, tenant utility dues, and damage beyond reasonable wear and tear. The remaining amount is returned after vacant possession and reasonable determination of charges; the landlord must give a reasonable statement for material deductions.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0019",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0020",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0022",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0023"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0019",
+        "heading": "3.1. Security Deposit — The Tenant shall pay a refundable security deposit of INR 96,000, equivalent to three",
+        "page_number": 3,
+        "excerpt": "3.1. Security Deposit — The Tenant shall pay a refundable security deposit of INR 96,000, equivalent to three months of the initial monthly rent."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0020",
+        "heading": "3.2. Purpose — The security deposit secures the Tenant’s performance of obligations, including payment of unpaid",
+        "page_number": 3,
+        "excerpt": "3.2. Purpose — The security deposit secures the Tenant’s performance of obligations, including payment of unpaid rent, utility dues attributable to the Tenant, and repair of damage beyond reasonable wear and tear."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0022",
+        "heading": "3.4. Refund — Subject to deductions permitted by this Agreement and applicable law, the balance of the security",
+        "page_number": 3,
+        "excerpt": "3.4. Refund — Subject to deductions permitted by this Agreement and applicable law, the balance of the security deposit shall be returned after vacant possession is delivered and outstanding utility or other charges are reasonably determined."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0023",
+        "heading": "3.5. Itemised Deductions — Where deductions are made, the Landlord shall provide a reasonable statement",
+        "page_number": 3,
+        "excerpt": "3.5. Itemised Deductions — Where deductions are made, the Landlord shall provide a reasonable statement describing the material deductions."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-041",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How do the agreement term and renewal conditions fit together?",
+    "ground_truth_answer": "The initial term is 24 months from 1 September 2026 through 31 August 2028 unless ended earlier. Renewal is not automatic; the parties may execute a written renewal or fresh agreement at least 30 days before expiry.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0008"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0006",
+        "heading": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months,",
+        "page_number": 2,
+        "excerpt": "1.2. Term — The tenancy shall commence on 1 September 2026 and shall continue for twenty-four (24) months, ending on 31 August 2028, unless terminated earlier in accordance with this Agreement."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0008",
+        "heading": "1.4. Renewal — The Parties may mutually renew the Agreement by executing a written renewal or fresh agreement",
+        "page_number": 2,
+        "excerpt": "1.4. Renewal — The Parties may mutually renew the Agreement by executing a written renewal or fresh agreement at least thirty (30) days before expiry. Renewal is not automatic."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-042",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How is a renewal made, and how may rent change in a renewed term?",
+    "ground_truth_answer": "Renewal is not automatic; the parties may execute a written renewal or fresh agreement at least 30 days before expiry. For a mutually agreed renewal after the initial term, rent may be revised by written agreement.",
+    "answerable": true,
+    "category": "multi_hop",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0008",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0017"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0008",
+        "heading": "1.4. Renewal — The Parties may mutually renew the Agreement by executing a written renewal or fresh agreement",
+        "page_number": 2,
+        "excerpt": "1.4. Renewal — The Parties may mutually renew the Agreement by executing a written renewal or fresh agreement at least thirty (30) days before expiry. Renewal is not automatic."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0017",
+        "heading": "2.5. Revision — For any mutually agreed renewal after the initial term, the rent may be revised by written agreement",
+        "page_number": 2,
+        "excerpt": "2.5. Revision — For any mutually agreed renewal after the initial term, the rent may be revised by written agreement between the Parties. Sample Residential House Rent Agreement — 3"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-043",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Compare the tenant’s potential responsibility for routine minor repairs with responsibility for structural repairs.",
+    "ground_truth_answer": "Minor consumable or routine repairs from ordinary use may be the tenant’s responsibility where customary and legally permissible. Structural repairs and major defects not caused by tenant misuse are generally the landlord’s responsibility, subject to law.",
+    "answerable": true,
+    "category": "comparison",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0036",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0037"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0036",
+        "heading": "5.2. Minor Repairs — Minor consumable or routine repairs arising from ordinary use may be the Tenant’s",
+        "page_number": 4,
+        "excerpt": "5.2. Minor Repairs — Minor consumable or routine repairs arising from ordinary use may be the Tenant’s responsibility where customary and legally permissible."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0037",
+        "heading": "5.3. Major Repairs — Structural repairs and major defects not caused by the Tenant’s misuse shall generally be the",
+        "page_number": 4,
+        "excerpt": "5.3. Major Repairs — Structural repairs and major defects not caused by the Tenant’s misuse shall generally be the Landlord’s responsibility, subject to applicable law."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-044",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Compare tenant-caused damage with ordinary wear and tear under the agreement.",
+    "ground_truth_answer": "Damage caused by tenant negligence, misuse, unauthorised alteration, or deliberate conduct may be repaired at the tenant’s reasonable cost. Normal deterioration from ordinary residential use is not tenant-caused damage.",
+    "answerable": true,
+    "category": "comparison",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0038",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0082"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0038",
+        "heading": "5.4. Damage by Tenant — Damage caused by negligence, misuse, unauthorised alteration or deliberate conduct of",
+        "page_number": 4,
+        "excerpt": "5.4. Damage by Tenant — Damage caused by negligence, misuse, unauthorised alteration or deliberate conduct of the Tenant or the Tenant’s guests may be repaired at the Tenant’s reasonable cost."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0082",
+        "heading": "12.3. Wear and Tear — Normal deterioration resulting from ordinary residential use shall not be treated as damage",
+        "page_number": 7,
+        "excerpt": "12.3. Wear and Tear — Normal deterioration resulting from ordinary residential use shall not be treated as damage caused by the Tenant."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-045",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "Compare who pays consumption-based utility costs with who pays ownership-related taxes.",
+    "ground_truth_answer": "The tenant pays for electricity, piped gas, internet, telephone, and other consumption-based services used by the tenant unless stated otherwise. The landlord is responsible for property taxes and ownership-related statutory charges unless law or a written agreement provides otherwise.",
+    "answerable": true,
+    "category": "comparison",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0024",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0026"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0024",
+        "heading": "3.6. Utilities — Electricity, piped gas, internet, telephone and other consumption-based services used by the Tenant",
+        "page_number": 3,
+        "excerpt": "3.6. Utilities — Electricity, piped gas, internet, telephone and other consumption-based services used by the Tenant shall be paid by the Tenant unless expressly stated otherwise."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0026",
+        "heading": "3.8. Taxes — Property taxes and ownership-related statutory charges shall remain the responsibility of the Landlord",
+        "page_number": 3,
+        "excerpt": "3.8. Taxes — Property taxes and ownership-related statutory charges shall remain the responsibility of the Landlord unless applicable law or a written agreement provides otherwise."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-046",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How does the agreement limit use of personal information and permit disclosure?",
+    "ground_truth_answer": "Personal information exchanged may be used for tenancy administration only to the extent reasonably necessary and lawful. Disclosure is permitted where required by law or specified authorities/parties, or with the relevant party’s consent.",
+    "answerable": true,
+    "category": "comparison",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0104",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0105"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0104",
+        "heading": "17.1. Personal Data — The Parties shall use personal information exchanged for tenancy administration only to the",
+        "page_number": 8,
+        "excerpt": "17.1. Personal Data — The Parties shall use personal information exchanged for tenancy administration only to the extent reasonably necessary and lawful."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0105",
+        "heading": "17.2. Disclosure — Information may be disclosed where required by law, court order, competent authority, building",
+        "page_number": 8,
+        "excerpt": "17.2. Disclosure — Information may be disclosed where required by law, court order, competent authority, building management, professional advisers or with the relevant Party’s consent."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-047",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "How do the tenant’s early-termination notice and the first six-month lock-in condition interact?",
+    "ground_truth_answer": "The tenant may request early termination with 60 days’ written notice, subject to applicable lock-in periods, compensation, and law. The special condition says neither party intends to terminate for convenience during the first six months except by mutual agreement or where otherwise permitted.",
+    "answerable": true,
+    "category": "complex_contextual",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0075",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0118"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0075",
+        "heading": "11.3. Early Termination by Tenant — The Tenant may request early termination by providing sixty (60) days’",
+        "page_number": 6,
+        "excerpt": "11.3. Early Termination by Tenant — The Tenant may request early termination by providing sixty (60) days’ written notice. Any applicable lock-in period, agreed compensation or statutory restriction shall be governed by the signed agreement and applicable law."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0118",
+        "heading": "20.1. Lock-In — For the first six (6) months, the Parties intend that neither Party will terminate for convenience",
+        "page_number": 9,
+        "excerpt": "20.1. Lock-In — For the first six (6) months, the Parties intend that neither Party will terminate for convenience except by mutual agreement or where termination is otherwise permitted by this Agreement or applicable law."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-048",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What steps does the agreement describe for an unpaid-rent default that can be cured?",
+    "ground_truth_answer": "Where legally required and reasonably capable of cure, the defaulting party receives written notice and a reasonable opportunity to cure. If rent remains unpaid beyond the grace period, the landlord may issue a written demand and exercise lawful remedies.",
+    "answerable": true,
+    "category": "complex_contextual",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0067",
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0068"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0067",
+        "heading": "10.2. Notice to Cure — Where legally required and reasonably capable of cure, the defaulting Party shall be given",
+        "page_number": 6,
+        "excerpt": "10.2. Notice to Cure — Where legally required and reasonably capable of cure, the defaulting Party shall be given written notice describing the breach and a reasonable opportunity to cure it."
+      },
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0068",
+        "heading": "10.3. Non-Payment — If rent remains unpaid beyond the applicable grace period, the Landlord may issue a written",
+        "page_number": 6,
+        "excerpt": "10.3. Non-Payment — If rent remains unpaid beyond the applicable grace period, the Landlord may issue a written demand and exercise lawful remedies."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-049",
+    "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+    "question": "What happens to performance and already-due payments during a force-majeure event?",
+    "ground_truth_answer": "A party is not treated as in breach solely because performance is temporarily prevented by circumstances beyond reasonable control, to the extent recognised by applicable law. Payment obligations already due are not automatically extinguished unless required by law or separately agreed.",
+    "answerable": true,
+    "category": "complex_contextual",
+    "relevant_clause_ids": [
+      "426b5453-7421-449d-81f1-5e66150a32d2-clause-0107"
+    ],
+    "source_references": [
+      {
+        "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+        "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0107",
+        "heading": "18. FORCE MAJEURE",
+        "page_number": 8,
+        "excerpt": "18. FORCE MAJEURE Neither Party shall be treated as in breach solely because performance is temporarily prevented by circumstances beyond reasonable control, such as natural disasters, major civil disturbances, government restrictions, or serious infrastructure failures, to the extent recognised by applicable law. Payment obligations already due shall not automatically be extinguished unless required by law or separately agreed. Sample Residential House Rent Agreement — 9"
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  },
+  {
+    "query_id": "GOLD-050",
+    "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+    "question": "What does the sale template require about vacant possession and execution of the conveyance deed?",
+    "ground_truth_answer": "The vendor must hand over vacant possession when the conveyance deed is executed and registered. The vendor must execute the deed for the purchaser or nominee on receipt of the balance consideration.",
+    "answerable": true,
+    "category": "complex_contextual",
+    "relevant_clause_ids": [
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0009",
+      "b540da5c-0518-4918-9a23-534e7a850f28-clause-0012"
+    ],
+    "source_references": [
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0009",
+        "heading": "7.     The vendor will hand over the vacant possession of the house on the execution and",
+        "page_number": 2,
+        "excerpt": "7. The vendor will hand over the vacant possession of the house on the execution and registration of conveyance deed."
+      },
+      {
+        "document_id": "b540da5c-0518-4918-9a23-534e7a850f28",
+        "clause_id": "b540da5c-0518-4918-9a23-534e7a850f28-clause-0012",
+        "heading": "10.  The vendor shall execute the conveyance deed in favour of the purchaser or his nominee as",
+        "page_number": 2,
+        "excerpt": "10. The vendor shall execute the conveyance deed in favour of the purchaser or his nominee as the purchaser may require, on receipt of the balance consideration."
+      }
+    ],
+    "review_status": "NEEDS_REVIEW"
+  }
+]

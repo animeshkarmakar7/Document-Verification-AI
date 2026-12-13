@@ -26,7 +26,7 @@ The project is designed around a production-minded separation of concerns:
 
 ## Retrieval and evaluation
 
-The document chat uses strict dense + BM25 retrieval, Reciprocal Rank Fusion, and cross-encoder reranking. It returns the five highest-ranked evidence chunks to Groq-hosted Llama 3 and records the retrieval trace for evaluation.
+The document chat is configured for dense + lexical retrieval with Reciprocal Rank Fusion and optional cross-encoder reranking. The configured Groq model is selected through `GROQ_MODEL`; the Groq RAGAS evaluation recorded below used `openai/gpt-oss-20b`. Retrieval evaluation is reported separately from the production chat path, so its scores should not be read as end-to-end chatbot accuracy.
 
 See [Strict Hybrid Retrieval and RAGAS Evaluation](docs/retrieval-pipeline.md) for the retrieval stages, failure policy, configuration, run commands, and evaluation metrics.
 
@@ -253,7 +253,7 @@ flowchart LR
         RISK[Risk Evaluation]
         EXPLAIN[Explanation + Summary]
         RAG[Grounded RAG]
-        LLM[Groq Llama 3]
+        LLM[Configured Groq model]
     end
 
     subgraph Queries[Query Side]
@@ -377,7 +377,7 @@ Top-K evidence chunks
 Grounded prompt with clause IDs + source spans
       |
       v
-Groq Llama 3 structured JSON response
+Configured Groq model structured JSON response
       |
       +--> answer
       +--> confidence
@@ -404,7 +404,7 @@ PostgreSQL chat history + API response
 | Task execution | Celery | Page-shard dispatch and bounded retries | Isolates expensive OCR/chunking/indexing from API latency; Compose currently runs a CPU worker |
 | Chunking | LangChain text splitters | Recursive token-aware/character-aware chunking | Controls context size and retrieval granularity |
 | Embeddings | SentenceTransformers (`BAAI/bge-large-en-v1.5`) | Dense vector representation | Semantic similarity for paraphrased legal language |
-| LLM | Groq-hosted Llama 3 | Classification, risk, explanation, summary and grounded answer generation | Natural-language reasoning over retrieved evidence |
+| LLM | Groq model selected by `GROQ_MODEL` | Classification, risk, explanation, summary and grounded answer generation | Natural-language reasoning over retrieved evidence |
 | PDF processing | PyPDF + PyMuPDF | PDF metadata/text/page processing | Native text extraction and page-aware processing |
 | Tests | Pytest | Unit and service/API coverage | Regression safety |
 | Packaging | Poetry | Dependencies and environment | Reproducible project setup |
@@ -770,7 +770,7 @@ Dense ranking       Sparse ranking
 
 ## Final reranking
 
-The fused Top-20 chunks are reranked with `cross-encoder/ms-marco-MiniLM-L6-v2` using query/chunk pairs. The final Top-5 chunks are passed to Groq-hosted Llama 3. The cross-encoder is a ranking model, not a calibrated confidence model.
+The fused Top-20 chunks are reranked with `cross-encoder/ms-marco-MiniLM-L6-v2` using query/chunk pairs. The final Top-5 chunks are passed to the Groq model configured by `GROQ_MODEL`. The cross-encoder is a ranking model, not a calibrated confidence model.
 
 ### Why this saves cost
 
@@ -830,7 +830,7 @@ The tenant shall provide written notice...
 
 ## Stage 4 — constrain generation
 
-Groq-hosted Llama 3 is instructed to:
+The configured Groq model is instructed to:
 
 1. answer only from supplied clauses
 2. cite clause IDs and source spans
@@ -855,7 +855,7 @@ User and assistant messages, citations and confidence are stored in PostgreSQL s
 
 The project already persists chat history and exposes a chat-history endpoint. This is useful for UI continuity and auditability.
 
-The current RAG generation function receives the **current query plus retrieved document evidence**; prior chat turns are persisted but are not currently injected into the Llama 3 grounding prompt.
+The current RAG generation function receives the **current query plus retrieved document evidence**; prior chat turns are persisted but are not currently injected into the grounding prompt.
 
 That means true conversational coreference such as:
 
@@ -1117,7 +1117,7 @@ A SHA-256 hash can tell the system that two byte streams are identical; it does 
 
 # Search Quality and Evaluation
 
-The repository contains retrieval and RAGAS evaluation runners, but the checked-in starter dataset and artifacts are not a reviewed, held-out legal-domain benchmark. Do not claim numerical retrieval accuracy, faithfulness, precision, recall, or answer quality from those artifacts until the dataset labels and run provenance have been independently reviewed.
+The repository includes a reproducible golden-set retrieval benchmark and a resumable Groq-backed RAGAS runner under [`eval/`](eval/). The current dataset is based on clauses in the local sample rental agreement and sale template. It is a development benchmark, not a representative legal-domain benchmark: all 45 answerable questions still have `NEEDS_REVIEW` labels, and the RAGAS run is incomplete. Review the dataset before treating any quality number as a final claim.
 
 ## What is currently implemented and testable
 
@@ -1132,11 +1132,79 @@ The repository contains retrieval and RAGAS evaluation runners, but the checked-
 | RAG service | Automated tests present |
 | Vector search | Automated tests present |
 | Storage | Automated tests present |
-| Retrieval evaluation runner | Implemented; requires a reviewed gold dataset and configured retrieval services |
-| Retrieval Precision@K / Recall@K, MRR, nDCG | Computed by the retrieval runners; no reviewed production score is claimed |
-| RAGAS faithfulness and context metrics | Computed by the RAGAS runners; no reviewed production score is claimed |
+| Golden dataset | 50 questions: 45 answerable and 5 unanswerable; answerable references marked `NEEDS_REVIEW` |
+| Retrieval ablation | Measured on 50 questions; Hit@5 and MRR@10 use the 45 answerable cases; latency uses all 50 |
+| RAGAS context precision / recall | Partial Groq run; 12 of 45 answerable questions scored |
+| RAGAS faithfulness / answer relevancy | Partial Groq run; 11 of 45 answerable questions scored |
+| SHA-256 dedup benchmark | Measured encoder-call reduction on a seeded 20-upload fixture |
+| Page-sharding benchmark | Measured local process-pool extraction/chunking/indexing; not Kafka/Celery orchestration |
+| Pytest snapshot | 146 passed, 2 failed, 2 skipped in the recorded run; failures are preserved in the source report |
 | Citation, quote-match, and abstention diagnostics | Included in the end-to-end RAG evaluation runner |
 | Production latency / cost benchmark | Not established |
+
+## Current measured retrieval results
+
+These are the recorded local measurements in [`eval/results/golden_evaluation_report.md`](eval/results/golden_evaluation_report.md), with full machine-readable details in [`eval/results/golden_evaluation.json`](eval/results/golden_evaluation.json). The embedding model was `BAAI/bge-large-en-v1.5`; retrieval used `top_k=5`, `candidate_k=20`, and `rrf_k=60`. Latencies are local single-run query timings, not production service or end-to-end upload latency.
+
+| Retriever | Hit@5 (45 answerable) | MRR@10 (45 answerable) | p50 latency (ms, 50 queries) | p95 latency (ms, 50 queries) |
+|---|---:|---:|---:|---:|
+| Dense only | 0.9556 | 0.9119 | 283.823 | 337.283 |
+| BM25 only | 0.8889 | 0.8624 | 7.201 | 9.683 |
+| Hybrid RRF | 0.9556 | 0.8965 | 283.166 | 328.258 |
+
+## Current RAGAS results (partial)
+
+RAGAS used Groq with `openai/gpt-oss-20b` both to generate candidate answers from retrieved contexts and as the metric judge. The run stopped at Groq's token-per-day quota; the following are means over successfully scored items only, not complete-set estimates. RAGAS called its own answer-generation path and did **not** call `RAGService.chat()` directly.
+
+| Metric | Recorded mean | Scored / eligible | Coverage |
+|---|---:|---:|---:|
+| Context precision | 0.8920 | 12 / 45 | 26.7% |
+| Context recall | 1.0000 | 12 / 45 | 26.7% |
+| Faithfulness | 0.8788 | 11 / 45 | 24.4% |
+| Answer relevancy | 0.8533 | 11 / 45 | 24.4% |
+
+Treat these as provisional diagnostic observations only. The dataset is not human-reviewed, coverage is low, and successful-only means can be biased. Raw per-question records and nulls for unscored metrics are in [`eval/results/golden_ragas_groq.json`](eval/results/golden_ragas_groq.json); the runner caches completed work in `eval/results/groq_cache.sqlite3` and can resume without repeating cached calls.
+
+## Other recorded measurements
+
+The dated [evaluation report](eval/results/REPORT.md) contains the environment, package versions, commands, and limitations for the original deduplication, page-sharding, RAGAS, and pytest runs.
+
+| Measurement | Result | Scope and caveat |
+|---|---|---|
+| SHA-256 embedding dedup | 20 uploads, 5 exact re-uploads; encoder calls fell from 20 to 15 (25.00% reduction) | Counted actual `SentenceTransformer.encode` calls through a wrapper; fixture composition was 10 singletons and 5 repeated contents |
+| Page processing | 50-page PDF; 1 worker 72.151 ± 1.667 s, 4 local processes 95.174 ± 1.009 s; −31.91% improvement | 3 runs per mode; extraction, chunking, and isolated Chroma indexing/embedding. The sharded run was slower. Kafka dispatch and Celery execution were not measured |
+| Test suite snapshot | 146 passed, 2 failed, 2 skipped | Recorded by the evaluation runner; see [`eval/results/results.json`](eval/results/results.json) for failing test names and output. This is not a claim that the current checkout passes all tests |
+
+Do not describe the local process-pool result as a Kafka/Celery speedup. The benchmark does not exercise those services.
+
+### Resume-safe claims supported by recorded measurements
+
+- **Implemented SHA-256 document deduplication; measured 25% fewer embedding encoder calls** on a 20-upload fixture containing 5 exact re-uploads. Measured by wrapping and counting actual encoder invocations (20 without dedup, 15 with dedup).
+- **Benchmarked dense, BM25, and hybrid RRF retrieval** on a 50-question fixture. The measured Hit@5 was 0.9556 for dense and hybrid RRF, and 0.8889 for BM25; the current labels are still awaiting human review, so describe this as a development benchmark rather than validated legal-domain accuracy.
+- **Measured page processing with one worker and four local processes** on a 50-page PDF over three runs per mode. Four-process sharding was 31.91% slower in this setup; this does not support a Kafka/Celery speedup claim.
+
+The partial RAGAS means are not suitable as headline resume claims until the dataset is reviewed and metric coverage is complete.
+
+## Re-run the evaluation
+
+Run from the repository root. Start Docker services first; dataset generation reads the local clause records. Retrieval runs use the configured local embedding model and take query labels from the golden dataset.
+
+```powershell
+# Optional: regenerate the dataset and human-review CSV from current local clauses
+.venv\Scripts\python.exe -m eval.build_golden_dataset
+
+# Retrieval ablation (writes eval/results/golden_retrieval.json)
+.venv\Scripts\python.exe -m eval.retrieval_benchmark --dataset eval/golden_ragas.json
+```
+
+RAGAS 0.4.4 currently requires the project's Python 3.13 Poetry environment; the repository `.venv` on Python 3.14 fails during a third-party import. Set `GROQ_API_KEY` in the environment (never commit it), then run the resumable Groq job:
+
+```powershell
+$env:PYTHONPATH = 'backend'
+poetry run python -m eval.run_golden_ragas_groq
+```
+
+The wrapper waits through up to five provider quota windows and saves progress after each pass. For a one-pass run, use `poetry run python -m eval.ragas_benchmark --dataset eval/golden_ragas.json`. Review `eval/golden_dataset_review.csv`, replace `NEEDS_REVIEW` with human-verified labels, and rerun before publishing benchmark claims.
 
 ## Recommended evaluation protocol
 
@@ -1191,7 +1259,7 @@ The architecture intentionally reserves expensive compute for the smallest usefu
 5. Reuse chunk hashes
 6. Cache repeated query embeddings in Redis
 7. Retrieve Top-K instead of sending the whole document to the LLM
-8. Rerank fused Top-20 candidates with a cross-encoder before sending Top-5 evidence chunks to Groq-hosted Llama 3
+8. Rerank fused Top-20 candidates with a cross-encoder before sending Top-5 evidence chunks to the configured Groq model
 9. Batch classification where configured
 10. Separate CPU and GPU worker capacity
 ```
@@ -1316,7 +1384,7 @@ The exact API prefix is configured in the FastAPI application; consult `backend/
 - Poetry
 - Docker / Docker Compose
 - PostgreSQL, MinIO, Redis and Kafka if running without Compose
-- Groq API key and an account-enabled Llama 3 model
+- Groq API key and an account-enabled model configured through `GROQ_MODEL`
 
 ## Install
 
@@ -1588,50 +1656,9 @@ Persistence
 **LegalDoc AI is best understood as a production-oriented document intelligence pipeline with a grounded conversational layer: validate → fingerprint → store → queue → shard → extract → chunk → embed → retrieve → reason → cite → persist.**
 
 
-## Retrieval evaluation
+## Additional evaluation runners
 
-The repository provides three evaluation entry points:
-
-- `run_retrieval_eval.py` compares dense, BM25, RRF, and reranked IR retrieval with Recall/Precision@5 and @10, Hit Rate@5, MRR@10, nDCG@10, and latency percentiles.
-- `run_retrieval_ragas_eval.py` compares Dense, BM25, Hybrid RRF, and Hybrid RRF + Cross-Encoder using Recall/Precision/Hit Rate@1/@3/@5, MRR@5, nDCG@5, RAGAS Context Precision/Recall, latency, metric coverage, and unanswerable-query diagnostics.
-- `run_ragas_eval.py` evaluates the production chat path with Context Precision, Context Recall, Faithfulness, Answer Correctness, Answer Relevancy, citation checks, abstention diagnostics, and latency.
-
-See [the strict retrieval pipeline guide](docs/retrieval-pipeline.md) for the current retrieval configuration and evaluation commands. Add manually verified question labels to `backend/evaluation/datasets/retrieval_gold.jsonl`; the example IDs are placeholders and must be replaced with real IDs from your database.
-
-Run from the repository root after configuring PostgreSQL, ChromaDB, the configured BGE embedding model, the cross-encoder model, and Groq credentials:
-
-```bash
-poetry run python backend/evaluation/run_retrieval_ragas_eval.py --top-k 5
-poetry run python backend/evaluation/run_ragas_eval.py --top-k 5 --candidate-k 20
-```
-
-Results are written under `artifacts/retrieval-ragas-evaluation/` and `artifacts/ragas-evaluation/`. These commands have not been run against a live database or Groq credentials as part of this code change; report only reproducible results from a reviewed, held-out legal-domain evaluation dataset.
-
-
-## End-to-end RAG evaluation with Ragas
-
-The repository also includes an end-to-end chatbot evaluation runner using Ragas 0.4's collections-based metrics. Unlike the retrieval-only evaluator, it calls `RAGService.chat()` and evaluates actual answers and retrieved evidence. It reports Faithfulness, Context Precision, Context Recall, Answer Correctness, Answer Relevancy, citation checks, abstention accuracy, and chatbot latency.
-
-See the [evaluation guide](backend/evaluation/README.md). After pulling the changes, install the development dependencies and update the lock file:
-
-```powershell
-poetry lock
-poetry install --with dev
-```
-
-Run a three-question smoke test:
-
-```powershell
-poetry run python backend/evaluation/run_ragas_eval.py --limit 3
-```
-
-Run the full labelled dataset:
-
-```powershell
-poetry run python backend/evaluation/run_ragas_eval.py
-```
-
-The runner requires `GROQ_API_KEY` and reference answers verified against full clause text. Results are written to `artifacts/ragas-evaluation/`. The current starter data is for checking the evaluation plumbing only; it should not be used to make production-quality accuracy claims.
+The repository also contains earlier evaluator scripts under `backend/evaluation/` for retrieval diagnostics and the `RAGService.chat()` path. Their datasets and output directories are separate from the measured golden-set results above. See [`backend/evaluation/README.md`](backend/evaluation/README.md) and [`docs/retrieval-pipeline.md`](docs/retrieval-pipeline.md) before using them; do not mix scores across datasets or describe an evaluator as production-path coverage unless it actually invokes `RAGService.chat()`.
 
 ### Verify the PDF page splitter in Docker
 

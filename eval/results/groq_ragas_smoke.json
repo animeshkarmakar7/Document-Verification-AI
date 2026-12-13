@@ -1,0 +1,79 @@
+{
+  "dataset": "eval\\golden_ragas.json",
+  "question_count": 1,
+  "eligible_answerable_count": 1,
+  "provider": "Groq via its OpenAI-compatible API",
+  "judge_and_answer_model": "openai/gpt-oss-20b",
+  "answer_generation_scope": "Groq generated answers from retrieved contexts in the evaluation runner; this is not RAGService.chat output.",
+  "production_rag_chat_model": "openai/gpt-oss-20b",
+  "embedding_model": "BAAI/bge-large-en-v1.5",
+  "retry_policy": {
+    "max_attempts": 6,
+    "request_timeout_seconds": 60,
+    "backoff_seconds": "1,2,4,8,16 seconds plus <1 second jitter; 60 second cap; provider retry-after honored"
+  },
+  "cache": {
+    "path": "D:\\LegalDocAi\\eval\\results\\groq_cache.sqlite3",
+    "cache_hits_this_run": 0
+  },
+  "quota_exhausted": false,
+  "quota_error": null,
+  "quota_retry_after_seconds": null,
+  "metrics": {
+    "context_precision": {
+      "mean": 0.8874999999778125,
+      "scored_questions": 1,
+      "eligible_questions": 1,
+      "coverage": 1.0
+    },
+    "context_recall": {
+      "mean": 1.0,
+      "scored_questions": 1,
+      "eligible_questions": 1,
+      "coverage": 1.0
+    },
+    "faithfulness": {
+      "mean": 1.0,
+      "scored_questions": 1,
+      "eligible_questions": 1,
+      "coverage": 1.0
+    },
+    "answer_relevancy": {
+      "mean": 0.7806710930444991,
+      "scored_questions": 1,
+      "eligible_questions": 1,
+      "coverage": 1.0
+    }
+  },
+  "per_question": [
+    {
+      "query_id": "GOLD-001",
+      "question": "What type of agreement is this document?",
+      "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+      "answerable": true,
+      "answer": "The document is a **Residential House Rent Agreement**.",
+      "ground_truth_answer": "It is a sample Residential House Rent Agreement.",
+      "retrieved_contexts": [
+        "21. ACKNOWLEDGEMENT \nEach Party states that they have had an opportunity to read this Agreement, understand its principal terms, and \nvoluntarily enter into it. The Parties acknowledge that this sample document is fictional and must be reviewed, \nadapted and legally validated before use in any real transaction. \n  \n\nSample Residential House Rent Agreement — 10 \nSIGNATURES AND SCHEDULES \nIN WITNESS WHEREOF, the Parties have executed this Residential House Rent Agreement on the date and at the \nplace first written above.",
+        "NOW, THEREFORE, in consideration of the mutual promises and obligations contained herein, the Parties agree as \nfollows. \nNote: This is a fictional sample agreement. Names, addresses, dates, amounts, registration details and clauses are \ninvented for testing purposes and should not be relied upon as legal advice. \nParticular Details \nPremises Flat No. 402, Maple Residency, Baner, Pune, \nMaharashtra \nApprox. Area 1,050 sq. ft. carpet area (fictional) \nPermitted Use Residential use only \nFurnishing Semi-furnished \nAgreement Term 24 months \nCommencement 1 September 2026 \nExpiry 31 August 2028 \n  \n\nSample Residential House Rent Agreement — 2",
+        "15.1. Written Notice — Formal notices under this Agreement shall be made in writing and delivered by an agreed \nelectronic method, hand delivery, courier or other legally recognised method.",
+        "19.1. Entire Agreement — This Agreement and its schedules constitute the understanding between the Parties \nconcerning the tenancy and supersede prior oral discussions concerning the same subject matter.",
+        "Sample Residential House Rent Agreement — 1 \nRESIDENTIAL HOUSE RENT AGREEMENT \nSAMPLE / FICTIONAL LEGAL DOCUMENT \nFor demonstration and document-processing/testing purposes only \n \nThis Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, \nMaharashtra, India. \nBETWEEN \nMr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the \n“Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and \npermitted assigns); \nAND \nMr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred \nto as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and \npermitted assigns). \nThe Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+      ],
+      "source_references": [
+        {
+          "document_id": "426b5453-7421-449d-81f1-5e66150a32d2",
+          "clause_id": "426b5453-7421-449d-81f1-5e66150a32d2-clause-0001",
+          "heading": null,
+          "page_number": 1,
+          "excerpt": "Sample Residential House Rent Agreement — 1 RESIDENTIAL HOUSE RENT AGREEMENT SAMPLE / FICTIONAL LEGAL DOCUMENT For demonstration and document-processing/testing purposes only This Residential House Rent Agreement (“Agreement”) is made and entered into on 1 September 2026 at Pune, Maharashtra, India. BETWEEN Mr. Rajesh Mehta, aged 46 years, residing at 18 Green Park Society, Pune, Maharashtra, hereinafter referred to as the “Landlord” (which expression shall, unless repugnant to the context, include his legal heirs, representatives and permitted assigns); AND Mr. Arjun Sharma, aged 29 years, residing presently at 42 Lake View Road, Pune, Maharashtra, hereinafter referred to as the “Tenant” (which expression shall, unless repugnant to the context, include his legal representatives and permitted assigns). The Landlord and Tenant are collectively referred to as the “Parties” and individually as a “Party.”"
+        }
+      ],
+      "context_precision": 0.8874999999778125,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7806710930444991,
+      "metric_errors": {}
+    }
+  ]
+}

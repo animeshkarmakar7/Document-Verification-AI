@@ -113,7 +113,7 @@ def environment() -> dict[str, Any]:
         "retrieval_final_k": settings.RETRIEVAL_FINAL_K,
         "rrf_k": settings.RRF_K,
         "random_seed": 42,
-        "gemini_model": os.getenv("GEMINI_MODEL") or dotenv_values(BACKEND / ".env").get("GEMINI_MODEL") or "not configured",
+        "evaluation_llm_model": os.getenv("GROQ_MODEL") or dotenv_values(BACKEND / ".env").get("GROQ_MODEL") or "not configured",
         "package_versions": {
             name: package_version(name)
             for name in ("torch", "sentence-transformers", "chromadb", "ragas", "pytest", "google-genai", "openai", "pytesseract")

@@ -44,7 +44,7 @@ def _report(results: dict) -> str:
         f"- Embeddings: `{env['embedding_model']}`; reranker: `{env['reranker_model']}`",
         f"- Clause chunks: {env['chunk_size_chars']} characters; page chunks: {env['page_chunk_size_tokens']} tokens / {env['page_chunk_overlap_tokens']} overlap tokens",
         f"- Retrieval: candidate k={env['retrieval_candidate_k']}, final k={env['retrieval_final_k']}, RRF k={env['rrf_k']}; seed={env['random_seed']}",
-        f"- Gemini model: `{env['gemini_model']}`", "",
+        f"- Evaluation LLM model: `{env.get('evaluation_llm_model', 'not configured')}`", "",
         f"- Package versions: {', '.join(f'{name}={version}' for name, version in env.get('package_versions', {}).items())}", "",
         "## SHA-256 Deduplication", "",
         "Calls below are actual calls through the configured SentenceTransformer encoder, wrapped by `EmbeddingCounter`.", "",
@@ -91,11 +91,11 @@ def _report(results: dict) -> str:
         for name, row in ragas["metrics"].items():
             mean = f"{row['mean']:.4f}" if row["mean"] is not None else "Not measured"
             lines.append(f"| {name} | {mean} | {row['scored_questions']} ({row.get('coverage', 0):.1%}) | {row['eligible_questions']} |")
-        lines += ["", f"Gemini response cache hits in this run: {ragas['cache']['cache_hits_this_run']}. Raw per-question outputs are in `ragas.json`."]
+        lines += ["", f"{ragas['provider']} cache hits in this run: {ragas['cache']['cache_hits_this_run']}. Raw per-question outputs are in `ragas.json`."]
         lines.append(f"Answer generation scope: {ragas.get('answer_generation_scope', 'not recorded')}; production chat model: `{ragas.get('production_rag_chat_model', 'not recorded')}`.")
         if ragas.get("quota_exhausted"):
             retry_hours = (ragas.get("quota_retry_after_seconds") or 0) / 3600
-            lines += ["", f"**Partial RAGAS run:** Gemini's free-tier daily limit of 20 Generate Content requests for this model was exhausted during question scoring. Only the reported scored-question count contributes to each mean; the remaining questions have no scores. The provider suggested retrying in approximately {retry_hours:.2f} hours. Increase the Gemini quota or rerun after the provider's retry window; successful answers and scores are cached."]
+            lines += ["", f"**Partial RAGAS run:** the configured provider quota was exhausted during question scoring. Only the reported scored-question count contributes to each mean; the remaining questions have no scores. Provider retry guidance was approximately {retry_hours:.2f} hours. Successful answers and scores are cached."]
     else:
         lines.append(f"Not measured. {results.get('steps', {}).get('ragas', {}).get('reason', 'See results.json for status.')}")
     lines += ["", "## Pytest", ""]
@@ -116,7 +116,7 @@ def _report(results: dict) -> str:
         lines.append("- No retrieval or RAGAS quality score is presented as a resume-safe claim until the question set and clause mappings marked `needs human review` are reviewed.")
     if not claims:
         lines.append("No measured claims are available.")
-    lines += ["", "## Limitations", "", "- The 40-question evaluation set is mapped to live clauses from the repository's rent and sale fixtures. Every question is marked `needs human review`; no human review was performed by this run.", "- The configured production RAGService uses Groq. Faithfulness and answer relevancy here use separate Gemini-generated evaluation answers, so they do not measure production chat responses.", "- RAGAS and retrieval scores are descriptive for this small fixture set and are not production-generalization estimates.", "- Kafka/Celery end-to-end timing is not claimed by the local process-pool benchmark.", ""]
+    lines += ["", "## Limitations", "", "- The evaluation questions are mapped to live clauses from the repository's rent and sale fixtures. LLM-assisted references require human review before results are treated as final gold-standard metrics.", "- RAGAS answer generation and judging use the configured Groq model; generated answers come from retrieved contexts and are not calls to `RAGService.chat` itself.", "- RAGAS and retrieval scores are descriptive for this fixture set and are not production-generalization estimates.", "- Kafka/Celery end-to-end timing is not claimed by the local process-pool benchmark.", ""]
     return "\n".join(lines)
 
 

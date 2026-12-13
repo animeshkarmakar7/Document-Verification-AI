@@ -34,28 +34,52 @@ class ResponseCache:
 
 def is_daily_quota_error(exc: Exception) -> bool:
     message = str(exc).lower()
-    return "per day" in message or "quota exceeded" in message or "daily quota" in message
+    return (
+        "per day" in message
+        or "quota exceeded" in message
+        or "daily quota" in message
+        or "tokens per day" in message
+        or "requests per day" in message
+    )
+
+
+def safe_provider_error(exc: Exception | str) -> str:
+    return re.sub(r"org_[A-Za-z0-9_-]+", "[redacted org id]", str(exc))
 
 
 def provider_retry_after(exc: Exception) -> float | None:
     message = str(exc)
-    match = re.search(r"retry in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", message, re.IGNORECASE)
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", {}) or {}
+    for name in ("retry-after", "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"):
+        value = headers.get(name)
+        if value:
+            try:
+                return max(0.0, float(value))
+            except (TypeError, ValueError):
+                pass
+    match = re.search(r"(?:retry|try again) in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", message, re.IGNORECASE)
+    retry_seconds = None
     if match:
         hours, minutes, seconds = match.groups()
-        return int(hours or 0) * 3600 + int(minutes or 0) * 60 + float(seconds)
-    match = re.search(r"retryDelay[^\d]*(\d+(?:\.\d+)?)s", message, re.IGNORECASE)
-    return float(match.group(1)) if match else None
+        retry_seconds = int(hours or 0) * 3600 + int(minutes or 0) * 60 + float(seconds)
+    else:
+        match = re.search(r"retryDelay[^\d]*(\d+(?:\.\d+)?)s", message, re.IGNORECASE)
+        retry_seconds = float(match.group(1)) if match else None
+    # Groq can advertise a short token-window reset even while the rolling TPM
+    # window remains full. Wait out the minute window before retrying that call.
+    if "tokens per minute" in message.lower() or "requests per minute" in message.lower():
+        return max(retry_seconds or 0.0, 60.0)
+    return retry_seconds
 
 
-def gemini_model() -> tuple[str, str]:
-    from dotenv import dotenv_values
-    from app.config.settings import BACKEND_DIR
+def groq_model() -> tuple[str, str]:
+    from app.config.settings import settings
 
-    values = dotenv_values(BACKEND_DIR / ".env")
-    key = os.getenv("GEMINI_API_KEY") or values.get("GEMINI_API_KEY")
-    model = os.getenv("GEMINI_MODEL") or values.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    key = os.getenv("GROQ_API_KEY") or settings.GROQ_API_KEY
+    model = os.getenv("GROQ_MODEL") or settings.GROQ_MODEL
     if not key:
-        raise RuntimeError("GEMINI_API_KEY is required for RAGAS evaluation.")
+        raise RuntimeError("GROQ_API_KEY is required for RAGAS evaluation.")
     return key, model
 
 
@@ -67,7 +91,7 @@ async def call_with_retry(func, key: str, cache: ResponseCache, max_attempts: in
     for attempt in range(max_attempts):
         try:
             if inspect.iscoroutinefunction(func):
-                value = await asyncio.wait_for(func(), timeout=150)
+                value = await asyncio.wait_for(func(), timeout=60)
             else:
                 value = await asyncio.to_thread(func)
             cache.put(key, value)
@@ -80,7 +104,7 @@ async def call_with_retry(func, key: str, cache: ResponseCache, max_attempts: in
                 break
             wait = max(min(2 ** attempt, 60), provider_retry_after(exc) or 0) + random.random()
             await asyncio.sleep(wait)
-    raise RuntimeError(f"Gemini/RAGAS call failed after {max_attempts} attempts: {last}") from last
+    raise RuntimeError(f"Groq/RAGAS call failed after {max_attempts} attempts: {last}") from last
 
 
 async def run(dataset: Path, limit: int | None = None) -> dict:
@@ -93,21 +117,19 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
     from app.services.vector_store_service import VectorStoreService
     from evaluation.retrievers import RetrievalVariants
 
-    key, model_name = gemini_model()
-    from google import genai
+    key, model_name = groq_model()
     from openai import AsyncOpenAI
     from ragas.embeddings import HuggingFaceEmbeddings
     from ragas.llms import llm_factory
     from ragas.metrics.collections import AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
 
-    client = genai.Client(api_key=key)
-    judge_client = AsyncOpenAI(
+    client = AsyncOpenAI(
         api_key=key,
-        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-        timeout=150,
+        base_url="https://api.groq.com/openai/v1",
+        timeout=60,
         max_retries=0,
     )
-    judge_llm = llm_factory(model_name, provider="openai", client=judge_client, temperature=0.0)
+    judge_llm = llm_factory(model_name, provider="openai", client=client, temperature=0.0)
     embeddings = HuggingFaceEmbeddings(model=__import__("app.config.settings", fromlist=["settings"]).settings.EMBEDDING_MODEL)
     metrics = {
         "context_precision": ContextPrecision(llm=judge_llm),
@@ -115,19 +137,19 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
         "faithfulness": Faithfulness(llm=judge_llm),
         "answer_relevancy": AnswerRelevancy(llm=judge_llm, embeddings=embeddings),
     }
-    cache = ResponseCache(RESULTS / "gemini_cache.sqlite3")
+    cache = ResponseCache(RESULTS / "groq_cache.sqlite3")
     values = {name: [] for name in metrics}
     result_rows = []
     cache_hits = 0
-    quota_marker = cache.get("gemini_daily_quota_block")
+    quota_marker = cache.get("groq_daily_quota_block")
     quota_blocked = bool(quota_marker and quota_marker.get("blocked_until", 0) > time.time())
 
     def mark_quota(exc: Exception) -> None:
         delay = provider_retry_after(exc) or 86_400
-        cache.put("gemini_daily_quota_block", {
+        cache.put("groq_daily_quota_block", {
             "blocked_until": time.time() + delay,
             "retry_after_seconds": delay,
-            "reason": str(exc)[:1500],
+            "reason": safe_provider_error(exc)[:1500],
         })
     with __import__("tempfile").TemporaryDirectory(prefix="legaldocai-ragas-", ignore_cleanup_errors=True) as temp:
         store = VectorStoreService(persist_directory=temp)
@@ -148,15 +170,19 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
                     "Return a concise answer.\nQUESTION: " + record["question"] + "\nSOURCES:\n" +
                     "\n\n---\n\n".join(contexts)
                 )
-                answer_key = stable_key({"kind": "gemini_answer", "model": model_name, "prompt": answer_prompt})
+                answer_key = stable_key({"kind": "groq_answer", "model": model_name, "prompt": answer_prompt})
 
-                def generate_answer():
-                    response = client.models.generate_content(model=model_name, contents=answer_prompt)
-                    return response.text or ""
+                async def generate_answer():
+                    response = await client.chat.completions.create(
+                        model=model_name,
+                        messages=[{"role": "user", "content": answer_prompt}],
+                        temperature=0.0,
+                    )
+                    return response.choices[0].message.content or ""
 
                 cached_answer = cache.get(answer_key)
                 if quota_blocked and cached_answer is None:
-                    errors["answer_generation"] = "Skipped: Gemini daily quota is exhausted; no cached answer exists."
+                    errors["answer_generation"] = "Skipped: Groq daily quota is exhausted; no cached answer exists."
                 elif cached_answer is not None:
                     answer = cached_answer
                     cache_hits += 1
@@ -165,7 +191,7 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
                         answer, hit = await call_with_retry(generate_answer, answer_key, cache)
                         cache_hits += int(hit)
                     except Exception as exc:
-                        errors["answer_generation"] = f"{type(exc).__name__}: {exc}"
+                        errors["answer_generation"] = f"{type(exc).__name__}: {safe_provider_error(exc)}"
                         quota_blocked = is_daily_quota_error(exc)
                         if quota_blocked:
                             mark_quota(exc)
@@ -182,21 +208,21 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
                     elif metric_name == "answer_relevancy":
                         kwargs["response"] = answer
                     cache_key = stable_key({
-                        "kind": "ragas_metric", "metric": metric_name, "model": model_name,
+                        "kind": "ragas_metric", "provider": "groq", "metric": metric_name, "model": model_name,
                         "question": record["question"], "answer": answer, "contexts": contexts,
                         "reference": record["ground_truth_answer"],
                     })
                     if quota_blocked:
                         cached_score = cache.get(cache_key)
                         if cached_score is None:
-                            errors[metric_name] = "Skipped: Gemini daily quota is exhausted; no cached score exists."
+                            errors[metric_name] = "Skipped: Groq daily quota is exhausted; no cached score exists."
                             continue
                         scores[metric_name] = float(cached_score)
                         values[metric_name].append(scores[metric_name])
                         cache_hits += 1
                         continue
                     if errors.get("answer_generation"):
-                        errors.setdefault(metric_name, "Skipped: no answer was generated because Gemini quota was exhausted.")
+                        errors.setdefault(metric_name, "Skipped: no answer was generated because Groq quota was exhausted.")
                         continue
 
                     async def score_one(metric=metric, kwargs=kwargs):
@@ -209,7 +235,7 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
                         cache_hits += int(hit)
                         values[metric_name].append(scores[metric_name])
                     except Exception as exc:
-                        errors[metric_name] = f"{type(exc).__name__}: {exc}"
+                        errors[metric_name] = f"{type(exc).__name__}: {safe_provider_error(exc)}"
                         quota_blocked = is_daily_quota_error(exc)
                         if quota_blocked:
                             mark_quota(exc)
@@ -220,28 +246,42 @@ async def run(dataset: Path, limit: int | None = None) -> dict:
                 "retrieved_contexts": contexts, "source_references": record["source_references"],
                 **scores, "metric_errors": errors,
             })
+            progress_path = RESULTS / f"{dataset.stem}_groq_progress.json"
+            eligible_so_far = sum(bool(r["answerable"] and r["relevant_clause_ids"]) for r in records[:index])
+            write_json(progress_path, {
+                "dataset": str(dataset), "status": "partial", "completed_questions": index,
+                "question_count": len(records), "eligible_answerable_count": eligible_so_far,
+                "provider": "Groq via its OpenAI-compatible API", "judge_and_answer_model": model_name,
+                "metrics": {
+                    name: {"mean": statistics.mean(value_list) if value_list else None,
+                           "scored_questions": len(value_list), "eligible_questions": eligible_so_far,
+                           "coverage": len(value_list) / eligible_so_far if eligible_so_far else None}
+                    for name, value_list in values.items()
+                },
+                "per_question": result_rows,
+            })
             print(f"[{index}/{len(records)}] {record['query_id']} scored={sum(v is not None for v in scores.values())}/4", flush=True)
         del retrievers
         del store
         gc.collect()
-    await judge_client.close()
+    await client.close()
     quota_errors = [
         str(error)
         for row in result_rows
         for error in row["metric_errors"].values()
         if is_daily_quota_error(Exception(str(error)))
     ]
-    quota_after = cache.get("gemini_daily_quota_block")
+    quota_after = cache.get("groq_daily_quota_block")
     summary = {
         "dataset": str(dataset), "question_count": len(records), "eligible_answerable_count": sum(bool(r["answerable"] and r["relevant_clause_ids"]) for r in records),
-        "provider": "Google Gemini via its OpenAI-compatible API", "judge_and_answer_model": model_name,
-        "answer_generation_scope": "Gemini generated answers from retrieved contexts in the evaluation runner; this is not RAGService.chat output.",
-        "production_rag_chat_model": "Groq (RAGService defaults to settings.GROQ_MODEL)",
+        "provider": "Groq via its OpenAI-compatible API", "judge_and_answer_model": model_name,
+        "answer_generation_scope": "Groq generated answers from retrieved contexts in the evaluation runner; this is not RAGService.chat output.",
+        "production_rag_chat_model": model_name,
         "embedding_model": __import__("app.config.settings", fromlist=["settings"]).settings.EMBEDDING_MODEL,
-        "retry_policy": {"max_attempts": 6, "backoff_seconds": "1,2,4,8,16 seconds plus <1 second jitter; 60 second cap"},
-        "cache": {"path": str(RESULTS / "gemini_cache.sqlite3"), "cache_hits_this_run": cache_hits},
+        "retry_policy": {"max_attempts": 6, "request_timeout_seconds": 60, "backoff_seconds": "1,2,4,8,16 seconds plus <1 second jitter; 60 second cap; provider retry-after honored"},
+        "cache": {"path": str(RESULTS / "groq_cache.sqlite3"), "cache_hits_this_run": cache_hits},
         "quota_exhausted": bool(quota_blocked or quota_errors),
-        "quota_error": (quota_after or {}).get("reason") or (quota_errors[0][:1200] if quota_errors else None),
+        "quota_error": safe_provider_error((quota_after or {}).get("reason") or (quota_errors[0][:1200] if quota_errors else None)) if (quota_after or {}).get("reason") or quota_errors else None,
         "quota_retry_after_seconds": (quota_after or {}).get("retry_after_seconds"),
         "metrics": {
             name: {"mean": statistics.mean(scores) if scores else None,
