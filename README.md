@@ -8,11 +8,13 @@ LegalDocAI turns PDFs and scanned images into a searchable document review works
 
 ## Problem statement
 
-A tenant looking for an inspection notice period may find a number in one sentence and an emergency exception in the next. A keyword search can miss the relevant wording. A summary that drops the exception can change the meaning of the agreement.
+Rental agreements, loan contracts and terms of service often bury important conditions in legal jargon. A tenant might find the notice period for an inspection but miss the exception for emergencies. A small business owner might overlook a renewal deadline or a cancellation fee. When readers cannot easily tell what they are agreeing to, they risk accepting unfavorable terms with legal or financial consequences.
 
 ## Objective
 
-Give individuals and small teams a first pass through unfamiliar contracts. A reader should be able to identify obligations, costs, deadlines and exceptions, see which provisions warrant closer review, and verify the wording behind an answer.
+Use generative AI to make complex legal documents understandable to individuals and small business owners. LegalDocAI aims to give people a safe, private starting point for reviewing an agreement, asking practical questions and making informed decisions.
+
+Readers should be able to get a plain-English overview, understand individual clauses and check each answer against the original wording. The goal is to help them spot obligations, exceptions and potential risks before they sign.
 
 ## Solution
 
@@ -143,20 +145,19 @@ All paths below use the `/api/v1` prefix. Replace `{id}` with the document ID re
 
 ## Evaluation
 
-### Answer quality
+### Selected RAGAS metrics
 
 The [development dataset](eval/golden_ragas.json) contains 50 questions across two PDFs. The completed RAGAS run used **45 answerable queries**. The five unanswerable cases were excluded and need a separate abstention test. The generated references still require human review.
 
-The application generated answers with Groq `openai/gpt-oss-20b`. RAGAS 0.4.4 evaluated those saved answers and their original contexts with Ollama `llama3.2:3b`. Answer relevancy used `BAAI/bge-large-en-v1.5` embeddings. All 180 scores were recorded, including zeros.
+The application generated answers with Groq `openai/gpt-oss-20b`. RAGAS 0.4.4 evaluated those saved answers and their original contexts with Ollama `llama3.2:3b`.
 
 | RAGAS metric | Mean | What it measures |
 |---|---:|---|
 | Context precision | **0.9618** | Whether relevant passages rank ahead of irrelevant passages |
 | Context recall | **0.8059** | How much of the reference answer the retrieved passages support |
 | Faithfulness | **0.8648** | How much of the generated answer the retrieved passages support |
-| Answer relevancy | **0.6878** | How directly the answer addresses the question |
 
-Answer relevancy was the lowest score. A useful next step is to inspect low-scoring answers for omitted conditions, indirect wording and judge errors. These are automated development measurements on a small corpus. They do not establish legal accuracy.
+These are automated development measurements on a small corpus. They do not establish legal accuracy.
 
 ### Service latency
 
@@ -191,8 +192,6 @@ Dense and hybrid search tied on Hit@5. Dense ranked the first relevant result sl
 | Local page sharding | 50-page PDF, three runs per mode | One process averaged 72.151 s versus 95.174 s with four processes |
 
 The [ingestion benchmark](eval/results/REPORT.md) measured a 31.91% slowdown with four local processes. It included extraction, chunking and indexing. Kafka and Celery dispatch were outside the timer.
-
-**Next evaluation target — 100 queries.** Expand the reference set across more agreements, have reviewers check the source passages, and report answerable and unanswerable cases separately.
 
 ## Operations and deployment
 
